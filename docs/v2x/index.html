@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>V2X Value Analysis · Sriram Badri</title>
+<meta name="description" content="A half-hourly mixed-integer optimiser that separates the household value of smart charging, vehicle-to-home and vehicle-to-grid. Solves in your browser." />
+<script src="https://cdn.jsdelivr.net/npm/javascript-lp-solver@0.4.24/prod/solver.js"></script>
+<style>
+:root{
+  --bg:#ffffff;
+  --text:#1f2937;
+  --muted:#6b7280;
+  --border:#e5e7eb;
+  --link:#047857;
+  --link-hover:#065f46;
+  --surface:#f9fafb;
+  --grid:#eceef1;
+  --s1:#2a78d6;
+  --s2:#eb6834;
+  --s3:#1baf7a;
+  --s4:#eda100;
+  --pos:#2a78d6;
+  --neg:#e34948;
+  --sans:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  --mono:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+[data-theme="dark"]{
+  --bg:#111315;
+  --text:#e5e7eb;
+  --muted:#9ca3af;
+  --border:#262a30;
+  --link:#34d399;
+  --link-hover:#6ee7b7;
+  --surface:#181b1f;
+  --grid:#232830;
+  --s1:#3987e5;
+  --s2:#d95926;
+  --s3:#199e70;
+  --s4:#c98500;
+  --pos:#3987e5;
+  --neg:#e66767;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  transition:background-color .2s ease, color .2s ease;
+}
+.container{max-width:980px;margin:0 auto;padding:0 24px}
+.prose{max-width:720px}
+
+header{border-bottom:1px solid var(--border);padding:18px 0;margin-bottom:40px}
+.nav-inner{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.site-title{font-size:1.05rem;font-weight:600;color:var(--text);text-decoration:none}
+.site-title:hover{color:var(--text);text-decoration:none}
+nav{display:flex;align-items:center;gap:22px}
+nav a{font-size:.95rem;color:var(--muted)}
+nav a:hover{color:var(--text);text-decoration:none}
+.theme-toggle{
+  font:inherit;font-size:.9rem;color:var(--muted);background:none;border:none;cursor:pointer;
+  padding:0 0 0 8px;border-left:1px solid var(--border);
+}
+.theme-toggle:hover{color:var(--text)}
+
+h1{font-size:2.1rem;font-weight:700;letter-spacing:-.02em;margin:0 0 6px;line-height:1.2}
+.subtitle{font-size:1rem;color:var(--muted);margin:0 0 28px}
+h2{font-size:1.25rem;font-weight:600;margin:40px 0 12px;letter-spacing:-.01em}
+p{margin:0 0 18px}
+a{color:var(--link);text-decoration:none}
+a:hover{color:var(--link-hover);text-decoration:underline}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:3px}
+
+/* ---------- the tool ---------- */
+.console{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--bg);margin-top:30px}
+.console-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:12px 18px;border-bottom:1px solid var(--border);background:var(--surface);
+}
+.console-head .h{font-size:.92rem;font-weight:600}
+.solve-state{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.console-body{display:grid;grid-template-columns:258px minmax(0,1fr)}
+@media(max-width:840px){.console-body{grid-template-columns:1fr}}
+
+.rail{padding:18px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:20px}
+@media(max-width:840px){.rail{border-right:0;border-bottom:1px solid var(--border)}}
+.rail-group{display:flex;flex-direction:column;gap:12px}
+.rail-title{
+  font-family:var(--mono);font-size:.65rem;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--muted);padding-bottom:8px;border-bottom:1px solid var(--border);
+}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:.8rem;line-height:1.4;color:var(--muted);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.field label .val{font-family:var(--mono);font-size:.76rem;color:var(--text);font-variant-numeric:tabular-nums}
+.field select,.field input[type="time"]{
+  width:100%;font-family:var(--mono);font-size:.78rem;padding:6px 8px;border-radius:6px;
+  border:1px solid var(--border);background:var(--bg);color:var(--text);
+}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type="range"]{width:100%;accent-color:var(--link);margin:0}
+.hint{font-size:.76rem;line-height:1.5;color:var(--muted);margin:0}
+
+.panelarea{padding:18px;min-width:0;display:flex;flex-direction:column;gap:20px}
+
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:720px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.tile .lab{font-family:var(--mono);font-size:.63rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.tile .num{font-size:1.4rem;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.tile .sub{font-size:.7rem;line-height:1.4;color:var(--muted);margin-top:2px}
+.tile.lead .num{color:var(--link)}
+
+.scens{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--border)}
+.scen{
+  font:inherit;font-size:.82rem;padding:7px 11px;cursor:pointer;
+  background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);
+}
+.scen:hover{color:var(--text)}
+.scen[aria-selected="true"]{color:var(--text);border-bottom-color:var(--link);font-weight:600}
+
+.chartblock .cap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:5px}
+.cap .t{font-size:.8rem;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:.72rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.swatch{width:9px;height:9px;border-radius:2px;display:inline-block}
+.swatch.line{height:2px;width:14px;border-radius:1px}
+svg{display:block;width:100%;height:auto}
+.plot-stack{position:relative}
+#tip{
+  position:absolute;pointer-events:none;z-index:20;background:var(--bg);
+  border:1px solid var(--border);border-radius:7px;padding:8px 10px;
+  box-shadow:0 6px 20px -8px rgba(0,0,0,.35);
+  font-family:var(--mono);font-size:.7rem;line-height:1.6;color:var(--text);min-width:172px;
+}
+#tip .tt{font-weight:600;margin-bottom:4px}
+#tip .r{display:flex;justify-content:space-between;gap:14px}
+#tip .r i{font-style:normal;color:var(--muted)}
+#tip b{font-variant-numeric:tabular-nums;font-weight:500}
+
+.flag{
+  font-size:.8rem;line-height:1.5;background:var(--surface);border:1px solid var(--border);
+  border-left:2px solid var(--link);border-radius:6px;padding:9px 12px;
+}
+.note{font-size:.78rem;line-height:1.55;color:var(--muted);margin:0}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.78rem;font-variant-numeric:tabular-nums}
+th,td{padding:8px 11px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
+th{font-family:var(--mono);font-size:.63rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--surface)}
+th:first-child,td:first-child{text-align:left}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.hl td{background:var(--surface)}
+td .mk{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px}
+.toggle{
+  font-family:var(--mono);font-size:.7rem;color:var(--muted);background:var(--bg);
+  border:1px solid var(--border);padding:4px 10px;border-radius:6px;cursor:pointer;
+}
+.toggle:hover{color:var(--text)}
+[hidden]{display:none !important}
+
+footer{
+  margin-top:56px;padding:24px 0 40px;border-top:1px solid var(--border);
+  font-size:.85rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav-inner">
+    <a class="site-title" href="../">Sriram Badri</a>
+    <nav>
+      <a href="../#projects">&larr; projects</a>
+      <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()" title="Toggle light/dark mode">dark</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <div class="prose">
+    <h1>V2X value analysis</h1>
+    <p class="subtitle">A half-hourly MILP that works out what a bidirectional EV is actually worth to a household.</p>
+
+    <p>I built this in OVO's Value team. The question kept coming back in the wrong units — people
+      would talk about V2X in kilowatts, when what the business needed was pounds, and specifically
+      how many pounds <em>beyond</em> what ordinary smart charging already delivers.</p>
+
+    <p>So the model treats one household-day as a cost-minimisation problem over 48 settlement
+      periods, then runs it four times with different flows switched off to separate the value
+      streams. The version below is the same model, solved in your browser. Change anything and
+      it re-solves. Start with the tariff — it turns out to be the input that decides whether
+      bidirectional charging is worth anything at all.</p>
+  </div>
+
+  <div class="console">
+    <div class="console-head">
+      <span class="h">EV dispatch optimiser · single household-day</span>
+      <span class="solve-state" id="solvemsg">ready</span>
+    </div>
+    <div class="console-body">
+
+      <div class="rail">
+        <div class="rail-group">
+          <div class="rail-title">Tariff &amp; demand</div>
+          <div class="field">
+            <label for="tariff">Import / export tariff</label>
+            <select id="tariff">
+              <option value="agile" selected>Half-hourly dynamic (Agile-style)</option>
+              <option value="e7">Two-rate day / night (Economy 7)</option>
+              <option value="flat">Single flat rate</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="profile">Home demand shape</label>
+            <select id="profile">
+              <option value="p20">P20 — flat, low evening peak</option>
+              <option value="p50" selected>P50 — typical household</option>
+              <option value="p75">P75 — sharp evening peak</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="annual">Annual home use <span class="val" id="annualv">4,100 kWh</span></label>
+            <input type="range" id="annual" min="1500" max="8000" step="100" value="4100">
+          </div>
+        </div>
+
+        <div class="rail-group">
+          <div class="rail-title">Vehicle &amp; charger</div>
+          <div class="field">
+            <label for="cap">Battery capacity <span class="val" id="capv">50 kWh</span></label>
+            <input type="range" id="cap" min="20" max="100" step="5" value="50">
+          </div>
+          <div class="pair">
+            <div class="field">
+              <label for="imrate">Charge kW <span class="val" id="imratev">5.5</span></label>
+              <input type="range" id="imrate" min="3" max="11" step="0.5" value="5.5">
+            </div>
+            <div class="field">
+              <label for="drate">Discharge kW <span class="val" id="dratev">3.7</span></label>
+              <input type="range" id="drate" min="2" max="11" step="0.1" value="3.7">
+            </div>
+          </div>
+          <div class="field">
+            <label for="rte">Round-trip efficiency <span class="val" id="rtev">91%</span></label>
+            <input type="range" id="rte" min="80" max="98" step="1" value="91">
+          </div>
+        </div>
+
+        <div class="rail-group">
+          <div class="rail-title">Driver behaviour</div>
+          <div class="pair">
+            <div class="field">
+              <label for="pin">Plug in</label>
+              <input type="time" id="pin" value="17:00" step="1800">
+            </div>
+            <div class="field">
+              <label for="pout">Unplug</label>
+              <input type="time" id="pout" value="07:30" step="1800">
+            </div>
+          </div>
+          <div class="field">
+            <label for="ready">Ready by</label>
+            <input type="time" id="ready" value="07:00" step="1800">
+          </div>
+          <div class="field">
+            <label for="startsoc">SoC on plug-in <span class="val" id="startsocv">55%</span></label>
+            <input type="range" id="startsoc" min="5" max="90" step="5" value="55">
+          </div>
+          <div class="field">
+            <label for="targetsoc">Target SoC at departure <span class="val" id="targetsocv">80%</span></label>
+            <input type="range" id="targetsoc" min="30" max="100" step="5" value="80">
+          </div>
+          <div class="field">
+            <label for="minsoc">Reserve (minimum SoC) <span class="val" id="minsocv">20%</span></label>
+            <input type="range" id="minsoc" min="0" max="50" step="5" value="20">
+          </div>
+          <p class="hint">The driver is the hard constraint: the battery has to be at target SoC by
+            the ready-by time and stay there until it's unplugged.</p>
+        </div>
+      </div>
+
+      <div class="panelarea">
+        <div id="warn" hidden></div>
+
+        <div class="tiles" id="tiles"></div>
+
+        <div class="scens" role="tablist" aria-label="Value stream">
+          <button class="scen" role="tab" data-sc="unmanaged" aria-selected="false">Unmanaged</button>
+          <button class="scen" role="tab" data-sc="v1g" aria-selected="false">V1G</button>
+          <button class="scen" role="tab" data-sc="v2h" aria-selected="false">V2H</button>
+          <button class="scen" role="tab" data-sc="v2g" aria-selected="false">V2G</button>
+          <button class="scen" role="tab" data-sc="v2hv2g" aria-selected="true">V2H + V2G</button>
+        </div>
+
+        <div class="plot-stack" id="stack">
+          <div class="chartblock">
+            <div class="cap">
+              <span class="t">Tariff · pence per kWh</span>
+              <span class="legend">
+                <span><i class="swatch line" style="background:var(--s1)"></i>Import</span>
+                <span><i class="swatch line" style="background:var(--s2)"></i>Export</span>
+              </span>
+            </div>
+            <div id="c-price"></div>
+          </div>
+
+          <div class="chartblock" style="margin-top:14px">
+            <div class="cap">
+              <span class="t">Dispatch · kWh per half-hour</span>
+              <span class="legend">
+                <span><i class="swatch" style="background:var(--s1)"></i>Grid→battery</span>
+                <span><i class="swatch" style="background:var(--s2)"></i>Grid→home</span>
+                <span><i class="swatch" style="background:var(--s3)"></i>Battery→home</span>
+                <span><i class="swatch" style="background:var(--s4)"></i>Battery→grid</span>
+              </span>
+            </div>
+            <div id="c-disp"></div>
+          </div>
+
+          <div class="chartblock" style="margin-top:14px">
+            <div class="cap">
+              <span class="t">Battery state of charge · kWh</span>
+              <span class="legend">
+                <span><i class="swatch line" style="background:var(--muted)"></i>Reserve / target</span>
+              </span>
+            </div>
+            <div id="c-soc"></div>
+          </div>
+          <div id="tip" hidden></div>
+        </div>
+
+        <div class="chartblock">
+          <div class="cap">
+            <span class="t">Annualised bill saving against unmanaged charging</span>
+            <button class="toggle" id="tbtn" aria-expanded="false">Show table</button>
+          </div>
+          <div id="c-comp"></div>
+        </div>
+
+        <div id="tablebox" hidden>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Scenario</th>
+                  <th scope="col">Whole-home cost £/day</th>
+                  <th scope="col">Grid import kWh</th>
+                  <th scope="col">Grid export kWh</th>
+                  <th scope="col">EV import kWh</th>
+                  <th scope="col">Saving £/yr</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <p class="note" id="prov"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <h2>Notes</h2>
+
+    <p><strong>What it solves.</strong> Minimise the whole-home bill — everything imported across
+      the meter, less anything exported — subject to charge and discharge rate limits, round-trip
+      losses, a reserve SoC, and the target SoC the driver needs by departure. V1G forces the
+      discharge variables to zero, V2H allows discharge to the house only, V2G to the grid only.
+      Same constraints every time, so the differences are attributable to the value stream and
+      nothing else.</p>
+
+    <p><strong>Why it's integer.</strong> One binary per settlement period gates charging against
+      discharging. Without it, on a two-rate tariff the solver finds a wash trade — importing and
+      exporting in the same half-hour to book the spread while quietly eating the conversion loss.
+      No charger can do that, and the model would report value that doesn't exist. Branch and
+      bound closes in a few milliseconds because the relaxation is integral nearly everywhere; the
+      binaries only bite where the arbitrage is degenerate, which is exactly where you want them.</p>
+
+    <p><strong>How it ran for real.</strong> The production version is Python and PuLP against
+      CBC, swept across the full factorial of driver and vehicle configurations — battery size,
+      plug-in window, departure SoC, reserve, annual consumption, demand percentile. That is
+      577,368 combinations, batched into 25 parameter files and run for a sampled weekday and
+      weekend day in each of twelve months: 300 container runs, about 55 million solves,
+      roughly 165 CPU-hours. Containerised with the solver baked into the image, deployed with
+      Terraform, released through GitHub Actions.</p>
+
+    <p><strong>On the data.</strong> The production model, its price curves and its customer demand
+      profiles belong to OVO and aren't reproduced here. This page is a clean-room rebuild of the
+      method running against synthetic tariffs and synthetic domestic profiles chosen to look like
+      the GB market. The numbers illustrate the mechanism; they aren't results of the commercial
+      study.</p>
+  </div>
+</main>
+
+<footer class="container">
+  <span>Sriram Badri · Birmingham, UK</span>
+  <span><a href="mailto:sb.sij19@gmail.com">sb.sij19@gmail.com</a></span>
+</footer>
+
+<script>
+function toggleTheme(){
+  var root = document.documentElement, btn = document.getElementById('theme-btn');
+  if(root.getAttribute('data-theme') === 'dark'){
+    root.removeAttribute('data-theme'); btn.textContent = 'dark';
+    try{ localStorage.setItem('theme','light'); }catch(e){}
+  } else {
+    root.setAttribute('data-theme','dark'); btn.textContent = 'light';
+    try{ localStorage.setItem('theme','dark'); }catch(e){}
+  }
+  if(window.__repaint) window.__repaint();
+}
+(function(){
+  try{
+    if(localStorage.getItem('theme') === 'dark'){
+      document.documentElement.setAttribute('data-theme','dark');
+      document.getElementById('theme-btn').textContent = 'light';
+    }
+  }catch(e){}
+})();
+</script>
+
+<script>
+(function(){
+"use strict";
+
+/* ===================== synthetic inputs ===================== */
+
+// Half-hourly dynamic import price, p/kWh incl. VAT. 48 settlement periods from 00:00.
+var AGILE = [9.8,9.2,8.7,8.4,8.1,7.9,7.8,8.0,8.4,9.1,10.2,11.8,
+             14.1,16.9,19.4,21.6,23.1,23.8,23.2,21.7,19.8,18.1,16.4,14.8,
+             13.2,12.1,11.6,11.9,12.8,14.3,16.6,19.8,24.3,29.6,34.2,36.8,
+             35.4,31.9,28.1,25.2,22.9,20.8,18.9,17.2,15.6,13.9,12.3,10.9];
+
+function tariffCurves(kind){
+  var imp = new Array(48), exp = new Array(48), i;
+  if(kind === 'agile'){
+    for(i=0;i<48;i++){
+      imp[i] = AGILE[i];
+      exp[i] = Math.max(3.0, Math.round((0.62*AGILE[i] - 1.2)*10)/10);
+    }
+  } else if(kind === 'e7'){
+    for(i=0;i<48;i++){
+      var night = (i >= 1 && i < 15);          // 00:30 - 07:30
+      imp[i] = night ? 11.5 : 29.0;
+      exp[i] = 15.0;
+    }
+  } else {
+    for(i=0;i<48;i++){ imp[i] = 24.5; exp[i] = 15.0; }
+  }
+  return {imp:imp, exp:exp};
+}
+
+var TARIFF_NAME = {agile:'half-hourly dynamic', e7:'two-rate day/night', flat:'single flat rate'};
+
+// Normalised domestic demand shape; sums to 1 over the day.
+function demandShape(kind){
+  var peak = kind === 'p20' ? 0.50 : (kind === 'p75' ? 1.30 : 0.85);
+  var morn = kind === 'p20' ? 0.20 : (kind === 'p75' ? 0.34 : 0.28);
+  var v = new Array(48), sum = 0, i;
+  for(i=0;i<48;i++){
+    var h = i/2 + 0.25;
+    var x = 0.42
+      + morn * Math.exp(-Math.pow((h-7.5)/1.4, 2))
+      + 0.20 * Math.exp(-Math.pow((h-13.0)/2.6, 2))
+      + peak * Math.exp(-Math.pow((h-18.6)/1.9, 2))
+      + 0.11 * Math.exp(-Math.pow((h-21.8)/1.5, 2));
+    v[i] = x; sum += x;
+  }
+  for(i=0;i<48;i++) v[i] = v[i]/sum;
+  return v;
+}
+
+/* ===================== helpers ===================== */
+
+function spOf(hhmm){
+  var p = hhmm.split(':');
+  return (parseInt(p[0],10)*2 + (parseInt(p[1],10) >= 30 ? 1 : 0)) % 48;
+}
+function clock(sp){
+  var h = Math.floor(sp/2), m = (sp%2) ? '30' : '00';
+  return (h<10?'0':'') + h + ':' + m;
+}
+function money(x){ return (x<0?'−':'') + '£' + Math.abs(x).toFixed(2); }
+function fmt(x,d){ return x.toFixed(d === undefined ? 1 : d); }
+
+/* ===================== configuration from the controls ===================== */
+
+function readConfig(){
+  var cap       = +el('cap').value;
+  var startPct  = +el('startsoc').value;
+  var targetPct = +el('targetsoc').value;
+  var minPct    = +el('minsoc').value;
+  var rtePct    = +el('rte').value;
+
+  var tar = tariffCurves(el('tariff').value);
+  var shape = demandShape(el('profile').value);
+  var daily = (+el('annual').value) / 365;
+
+  var home = new Array(48), i;
+  for(i=0;i<48;i++) home[i] = shape[i] * daily;
+
+  var pin = spOf(el('pin').value), pout = spOf(el('pout').value), rdy = spOf(el('ready').value);
+  var plugDur = (pout - pin + 48) % 48; if(plugDur === 0) plugDur = 48;
+  var readyOff = (rdy - pin + 48) % 48;
+  var readyClamped = readyOff > plugDur;
+  if(readyClamped) readyOff = plugDur;
+
+  return {
+    cap: cap,
+    imRate: +el('imrate').value,
+    dRate: +el('drate').value,
+    rte: 1 / (rtePct/100),              // >1 : energy in per unit stored
+    startSoc: cap * startPct/100,
+    targetSoc: cap * targetPct/100,
+    minSoc: cap * minPct/100,
+    pImp: tar.imp, pExp: tar.exp, home: home,
+    pin: pin, plugDur: plugDur, readyOff: readyOff, readyClamped: readyClamped,
+    tariffKind: el('tariff').value,
+    sp: function(t){ return (pin + t) % 48; }
+  };
+}
+
+/* ===================== the optimiser ===================== */
+/* One mixed-integer programme per value stream. gd_t (grid direct to home) is
+   substituted out as h_t - dh_t, which removes 48 variables and 48 equalities
+   without changing the problem.                                              */
+
+var PENALTY = 900;   // p/kWh on failing to reach target SoC — keeps the model feasible
+
+function solveStream(cfg, allowH, allowG, rteOverride){
+  var rte = rteOverride || cfg.rte;
+  var N = cfg.plugDur, t, sp;
+
+  var variables = {}, constraints = {}, binaries = {};
+  var canCycle = allowH || allowG;   // only then can charge and discharge collide
+  var fixedCost = 0;
+  for(t=0;t<48;t++) fixedCost += cfg.pImp[cfg.sp(t)] * cfg.home[cfg.sp(t)];
+
+  // a driver who arrives below their own reserve can't be held to it
+  var floorSoc = Math.min(cfg.minSoc, cfg.startSoc);
+
+  function vset(name, obj){ variables[name] = obj; }
+
+  // state of charge, t = 0 .. N
+  for(t=0;t<=N;t++){
+    var v = {cost:0};
+    constraints['smax'+t] = {max: cfg.cap};  v['smax'+t] = 1;
+    constraints['smin'+t] = {min: floorSoc}; v['smin'+t] = 1;
+    vset('soc'+t, v);
+  }
+  constraints['s0'] = {equal: cfg.startSoc};
+  variables['soc0']['s0'] = 1;
+
+  // target SoC from ready-by onward, softened by one shared slack
+  vset('slack', {cost: PENALTY});
+  for(t=cfg.readyOff; t<=N; t++){
+    constraints['tgt'+t] = {min: cfg.targetSoc};
+    variables['soc'+t]['tgt'+t] = 1;
+    variables['slack']['tgt'+t] = 1;
+  }
+
+  // flows while plugged in
+  for(t=0;t<N;t++){
+    sp = cfg.sp(t);
+    constraints['dyn'+t] = {equal: 0};
+    variables['soc'+(t+1)]['dyn'+t] = 1;
+    variables['soc'+t]['dyn'+t] = -1;
+
+    // y = 1 lets the battery charge this period, y = 0 lets it discharge.
+    // One binary per period enforces the production model's mutual exclusivity.
+    if(canCycle){
+      constraints['gch'+t]  = {max: 0};                 // ch - (R_im/2)*y <= 0
+      constraints['dis'+t]  = {max: cfg.dRate/2};       // dh + dg + (R_dis/2)*y <= R_dis/2
+      var y = {cost: 0};
+      y['gch'+t] = -(cfg.imRate/2);
+      y['dis'+t] = cfg.dRate/2;
+      vset('y'+t, y);
+      binaries['y'+t] = 1;
+    } else {
+      constraints['chmax'+t] = {max: cfg.imRate/2};
+    }
+
+    vset('ch'+t, (function(){
+      var o = {cost: cfg.pImp[sp]};
+      o['dyn'+t] = -(1/rte);
+      if(canCycle) o['gch'+t] = 1; else o['chmax'+t] = 1;
+      return o;
+    })());
+
+    if(allowH){
+      vset('dh'+t, (function(){
+        var o = {cost: -cfg.pImp[sp]};
+        o['dyn'+t] = 1;
+        o['dis'+t] = 1;
+        o['dhmax'+t] = 1;
+        return o;
+      })());
+      constraints['dhmax'+t] = {max: cfg.home[sp]};   // can't serve more than the house uses
+    }
+    if(allowG){
+      vset('dg'+t, (function(){
+        var o = {cost: -cfg.pExp[sp]};
+        o['dyn'+t] = 1;
+        o['dis'+t] = 1;
+        o['dgmax'+t] = 1;
+        return o;
+      })());
+      constraints['dgmax'+t] = {max: cfg.dRate/2};
+    }
+  }
+
+  var model = {optimize:'cost', opType:'min', constraints:constraints, variables:variables};
+  if(canCycle) model.binaries = binaries;
+  var out = solver.Solve(model);
+
+  var ch = new Array(48).fill(0), dh = new Array(48).fill(0), dg = new Array(48).fill(0);
+  var soc = new Array(N+1).fill(cfg.startSoc);
+  if(out && out.feasible){
+    for(t=0;t<N;t++){
+      ch[t] = out['ch'+t] || 0;
+      dh[t] = allowH ? (out['dh'+t] || 0) : 0;
+      dg[t] = allowG ? (out['dg'+t] || 0) : 0;
+    }
+    for(t=0;t<=N;t++) soc[t] = out['soc'+t] || 0;
+  }
+  var shortfall = (out && out.feasible) ? (out['slack'] || 0) : 0;
+  return assemble(cfg, ch, dh, dg, soc, fixedCost, shortfall, out && out.feasible);
+}
+
+function solveUnmanaged(cfg, rteOverride){
+  // plug in, pull at maximum rate until the departure target is met, never discharge
+  var N = cfg.plugDur, t, sp;
+  var rte = rteOverride || cfg.rte;
+  var ch = new Array(48).fill(0), dh = new Array(48).fill(0), dg = new Array(48).fill(0);
+  var soc = new Array(N+1).fill(0);
+  var fixedCost = 0;
+  for(t=0;t<48;t++) fixedCost += cfg.pImp[cfg.sp(t)] * cfg.home[cfg.sp(t)];
+
+  var s = cfg.startSoc;
+  soc[0] = s;
+  for(t=0;t<N;t++){
+    sp = cfg.sp(t);
+    var head = Math.min(cfg.targetSoc, cfg.cap) - s;
+    var x = head > 1e-9 ? Math.min(cfg.imRate/2, head*rte) : 0;
+    ch[t] = x;
+    s += x/rte;
+    soc[t+1] = s;
+  }
+  var shortfall = Math.max(0, Math.min(cfg.targetSoc, cfg.cap) - soc[Math.min(cfg.readyOff, N)]);
+  return assemble(cfg, ch, dh, dg, soc, fixedCost, shortfall, true);
+}
+
+function assemble(cfg, ch, dh, dg, soc, fixedCost, shortfall, feasible){
+  var N = cfg.plugDur, t, sp;
+  var cost = fixedCost, imp = 0, exp = 0, evImp = 0, served = 0, thru = 0;
+  var gd = new Array(48).fill(0);
+  for(t=0;t<48;t++){
+    sp = cfg.sp(t);
+    var fromBatt = (t < N) ? dh[t] : 0;
+    gd[t] = Math.max(0, cfg.home[sp] - fromBatt);
+    imp += gd[t];
+    served += fromBatt;
+  }
+  for(t=0;t<N;t++){
+    sp = cfg.sp(t);
+    cost += cfg.pImp[sp]*ch[t] - cfg.pImp[sp]*dh[t] - cfg.pExp[sp]*dg[t];
+    imp += ch[t]; evImp += ch[t]; exp += dg[t];
+    thru += dh[t] + dg[t];
+  }
+  return {
+    ch:ch, dh:dh, dg:dg, gd:gd, soc:soc,
+    cost: cost/100,                 // pence -> pounds
+    gridImport: imp, gridExport: exp, evImport: evImp,
+    homeFromBattery: served, throughput: thru,
+    cycles: thru / Math.max(cfg.cap, 1e-9),
+    shortfall: shortfall, feasible: feasible !== false
+  };
+}
+
+/* ===================== charts ===================== */
+
+var PAD = {l:44, r:10, t:12, b:10};
+var AXIS_H = 20;
+var MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+var SANS = '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif';
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+function niceMax(v, steps){
+  if(v <= 0) return 1;
+  var raw = v/steps, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  var n = raw/mag;
+  var step = (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*mag;
+  return step*steps;
+}
+
+function axisBits(w, h, yMax, yMin, ticks, showX, cfg){
+  var g = '', i;
+  var span = yMax - yMin;
+  var dec = (span/ticks) < 2 ? 1 : 0;          // every label at the same precision
+  for(i=0;i<=ticks;i++){
+    var val = yMin + span*i/ticks;
+    var y = PAD.t + (h - PAD.t - PAD.b) * (1 - i/ticks);
+    g += '<line x1="'+PAD.l+'" y1="'+y.toFixed(1)+'" x2="'+(w-PAD.r)+'" y2="'+y.toFixed(1)+
+         '" stroke="var(--grid)" stroke-width="1"/>';
+    g += '<text x="'+(PAD.l-7)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" fill="var(--muted)" '+
+         'font-family="'+MONO+'" font-size="9.5">'+ val.toFixed(dec) +'</text>';
+  }
+  if(showX){
+    var pw = w - PAD.l - PAD.r;
+    for(i=0;i<=48;i+=8){
+      var x = PAD.l + pw*i/48;
+      g += '<text x="'+x.toFixed(1)+'" y="'+(h+12)+'" text-anchor="middle" fill="var(--muted)" '+
+           'font-family="'+MONO+'" font-size="9.5">'+ clock(cfg.sp(i % 48)) +'</text>';
+    }
+  }
+  return g;
+}
+
+function plugShade(w, h, cfg){
+  var pw = w - PAD.l - PAD.r;
+  var x2 = PAD.l + pw*Math.min(cfg.plugDur,48)/48;
+  var s = '<rect x="'+PAD.l+'" y="'+PAD.t+'" width="'+(x2-PAD.l).toFixed(1)+'" height="'+
+          (h-PAD.t-PAD.b).toFixed(1)+'" fill="var(--link)" opacity="0.05"/>';
+  if(cfg.plugDur < 48){
+    s += '<line x1="'+x2.toFixed(1)+'" y1="'+PAD.t+'" x2="'+x2.toFixed(1)+'" y2="'+(h-PAD.b)+
+         '" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 3"/>';
+  }
+  return s;
+}
+
+function priceChart(w, cfg){
+  var h = 92, pw = w - PAD.l - PAD.r, ph = h - PAD.t - PAD.b, i;
+  var mx = 0;
+  for(i=0;i<48;i++){ mx = Math.max(mx, cfg.pImp[cfg.sp(i)], cfg.pExp[cfg.sp(i)]); }
+  var yMax = niceMax(mx, 3);
+  function Y(v){ return PAD.t + ph*(1 - v/yMax); }
+  function step(arr){
+    var d = '', x;
+    for(i=0;i<48;i++){
+      x = PAD.l + pw*i/48;
+      var y = Y(arr[cfg.sp(i)]);
+      d += (i===0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1) +
+           'L' + (PAD.l + pw*(i+1)/48).toFixed(1) + ' ' + y.toFixed(1);
+    }
+    return d;
+  }
+  var s = '<svg viewBox="0 0 '+w+' '+(h+AXIS_H)+'" width="'+w+'" height="'+(h+AXIS_H)+'" role="img" '+
+          'aria-label="Import and export price by half-hour">';
+  s += axisBits(w, h, yMax, 0, 3, false, cfg);
+  s += plugShade(w, h, cfg);
+  s += '<path d="'+step(cfg.pExp)+'" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round"/>';
+  s += '<path d="'+step(cfg.pImp)+'" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>';
+  s += '</svg>';
+  return s;
+}
+
+function dispatchChart(w, cfg, r){
+  var h = 152, pw = w - PAD.l - PAD.r, i;
+  var up = 0, dn = 0;
+  for(i=0;i<48;i++){
+    up = Math.max(up, (i<cfg.plugDur ? r.ch[i] : 0) + r.gd[i]);
+    dn = Math.max(dn, (i<cfg.plugDur ? r.dh[i] + r.dg[i] : 0));
+  }
+  // one unit step shared by both halves, so zero is always a gridline
+  var unit = niceMax(Math.max(up, dn, 0.2), 2)/2;
+  var yMax = Math.ceil(Math.max(up, unit)/unit - 1e-9)*unit;
+  var yMin = dn > 1e-6 ? -Math.ceil(dn/unit - 1e-9)*unit : 0;
+  var ph = h - PAD.t - PAD.b;
+  var span = yMax - yMin;
+  function Y(v){ return PAD.t + ph*(1 - (v - yMin)/span); }
+
+  var s = '<svg viewBox="0 0 '+w+' '+(h+AXIS_H)+'" width="'+w+'" height="'+(h+AXIS_H)+'" role="img" '+
+          'aria-label="Energy dispatch by half-hour. Above the axis, grid import; below, battery output.">';
+  s += axisBits(w, h, yMax, yMin, Math.round(span/unit), false, cfg);
+  s += plugShade(w, h, cfg);
+
+  var bw = Math.max(1.2, pw/48 - 1.6);
+  var zero = Y(0);
+  for(i=0;i<48;i++){
+    var x = PAD.l + pw*i/48 + (pw/48 - bw)/2;
+    var plugged = i < cfg.plugDur;
+    var acc = 0;
+    var segsUp = [[plugged ? r.ch[i] : 0, 'var(--s1)'], [r.gd[i], 'var(--s2)']];
+    for(var k=0;k<segsUp.length;k++){
+      var v = segsUp[k][0];
+      if(v < 1e-5) continue;
+      var y0 = Y(acc), y1 = Y(acc+v);
+      s += '<rect x="'+x.toFixed(1)+'" y="'+y1.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+
+           Math.max(0.8, y0-y1-0.9).toFixed(1)+'" fill="'+segsUp[k][1]+'" rx="1"/>';
+      acc += v;
+    }
+    if(plugged){
+      var accd = 0;
+      var segsDn = [[r.dh[i], 'var(--s3)'], [r.dg[i], 'var(--s4)']];
+      for(var m=0;m<segsDn.length;m++){
+        var v2 = segsDn[m][0];
+        if(v2 < 1e-5) continue;
+        var ya = Y(-accd), yb = Y(-(accd+v2));
+        s += '<rect x="'+x.toFixed(1)+'" y="'+(ya+0.9).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+
+             Math.max(0.8, yb-ya-0.9).toFixed(1)+'" fill="'+segsDn[m][1]+'" rx="1"/>';
+        accd += v2;
+      }
+    }
+  }
+  s += '<line x1="'+PAD.l+'" y1="'+zero.toFixed(1)+'" x2="'+(w-PAD.r)+'" y2="'+zero.toFixed(1)+
+       '" stroke="var(--border)" stroke-width="1"/>';
+  s += '</svg>';
+  return s;
+}
+
+function socChart(w, cfg, r){
+  var h = 92, pw = w - PAD.l - PAD.r, ph = h - PAD.t - PAD.b, i;
+  var yMax = niceMax(cfg.cap, 2);
+  function Y(v){ return PAD.t + ph*(1 - v/yMax); }
+  function X(i2){ return PAD.l + pw*i2/48; }
+
+  var s = '<svg viewBox="0 0 '+w+' '+(h+AXIS_H)+'" width="'+w+'" height="'+(h+AXIS_H)+'" role="img" '+
+          'aria-label="Battery state of charge through the plugged-in window">';
+  s += axisBits(w, h, yMax, 0, 2, true, cfg);
+  s += plugShade(w, h, cfg);
+
+  [[cfg.minSoc,'reserve'],[cfg.targetSoc,'target']].forEach(function(ref){
+    s += '<line x1="'+PAD.l+'" y1="'+Y(ref[0]).toFixed(1)+'" x2="'+(w-PAD.r)+'" y2="'+Y(ref[0]).toFixed(1)+
+         '" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4" opacity="0.65"/>';
+    s += '<text x="'+(w-PAD.r-2)+'" y="'+(Y(ref[0])-4).toFixed(1)+'" text-anchor="end" fill="var(--muted)" '+
+         'font-family="'+MONO+'" font-size="9">'+ref[1]+'</text>';
+  });
+
+  var d = '';
+  for(i=0;i<=cfg.plugDur;i++) d += (i===0?'M':'L') + X(i).toFixed(1) + ' ' + Y(r.soc[i]).toFixed(1);
+  s += '<path d="'+d+'" fill="none" stroke="var(--link)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+
+  var rx = X(cfg.readyOff);
+  s += '<line x1="'+rx.toFixed(1)+'" y1="'+PAD.t+'" x2="'+rx.toFixed(1)+'" y2="'+(h-PAD.b)+
+       '" stroke="var(--link)" stroke-width="1" stroke-dasharray="2 3" opacity="0.6"/>';
+  s += '<circle cx="'+rx.toFixed(1)+'" cy="'+Y(r.soc[Math.min(cfg.readyOff, cfg.plugDur)]).toFixed(1)+
+       '" r="3.2" fill="var(--link)" stroke="var(--bg)" stroke-width="2"/>';
+  s += '</svg>';
+  return s;
+}
+
+function compChart(w, cfg, all){
+  var rows = [['V1G', all.v1g], ['V2H', all.v2h], ['V2G', all.v2g], ['V2H + V2G', all.v2hv2g]];
+  var base = all.unmanaged.cost;
+  var vals = rows.map(function(r2){ return (base - r2[1].cost) * 365; });
+  var mx = Math.max(1, Math.max.apply(null, vals.map(Math.abs)));
+  var axMax = niceMax(mx, 2);
+
+  var labelW = w < 520 ? 72 : 92;
+  var rowH = 28, h = rows.length*rowH + 22;
+  var plotR = w - 56;
+  var pw = Math.max(40, plotR - labelW);
+  var anyNeg = vals.some(function(v){ return v < -0.005; });
+  var zeroX = anyNeg ? labelW + pw/2 : labelW;
+  var scale = anyNeg ? pw/(2*axMax) : pw/axMax;
+
+  var s = '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" role="img" '+
+          'aria-label="Annualised saving against unmanaged charging, by value stream">';
+  s += '<line x1="'+zeroX.toFixed(1)+'" y1="3" x2="'+zeroX.toFixed(1)+'" y2="'+(rows.length*rowH+1)+
+       '" stroke="var(--border)" stroke-width="1"/>';
+
+  rows.forEach(function(r2, i){
+    var v = vals[i], y = 5 + i*rowH;
+    var len = Math.abs(v)*scale;
+    var x0 = v >= 0 ? zeroX : zeroX - len;
+    s += '<text x="0" y="'+(y+13)+'" fill="var(--text)" font-family="'+SANS+'" font-size="11.5" font-weight="600">'+
+         esc(r2[0])+'</text>';
+    s += '<rect x="'+x0.toFixed(1)+'" y="'+(y+3)+'" width="'+Math.max(1.5,len).toFixed(1)+'" height="16" fill="'+
+         (v >= -0.005 ? 'var(--pos)' : 'var(--neg)')+'" rx="3"/>';
+    var tx = v >= 0 ? x0 + len + 7 : x0 - 7;
+    s += '<text x="'+tx.toFixed(1)+'" y="'+(y+15)+'" text-anchor="'+(v>=0?'start':'end')+'" fill="var(--text)" '+
+         'font-family="'+MONO+'" font-size="11">'+money(v).replace('.00','')+'</text>';
+  });
+  s += '<text x="'+zeroX.toFixed(1)+'" y="'+(rows.length*rowH+15)+'" text-anchor="middle" fill="var(--muted)" '+
+       'font-family="'+MONO+'" font-size="9.5">£0 · same as unmanaged</text>';
+  s += '</svg>';
+  return s;
+}
+
+/* ===================== the Cloud Run model ===================== */
+/* Paste the Cloud Run URL here (no trailing slash) to solve with the real
+   Python/CBC service. Leave it empty and the page solves in the browser only.
+
+   Either way the browser solver runs first and paints immediately, so the page
+   is never waiting on a cold start. If the service answers, its result replaces
+   the local one; if it doesn't, nothing visibly happens and the local result
+   stands.                                                                    */
+
+var API_BASE = "";
+
+// ?api=https://host lets you point at a local or staging service without editing this file.
+try {
+  var override = new URLSearchParams(location.search).get('api');
+  if(override) API_BASE = override.replace(/\/+$/, '');
+} catch(e) {}
+
+var REQUEST_TIMEOUT_MS = 12000;   // a cold Cloud Run instance takes a few seconds
+var MAX_FAILURES = 2;             // then stop trying for the rest of the session
+
+var api = {failures: 0, inflight: null, timer: null};
+
+function apiEnabled(){ return API_BASE && api.failures < MAX_FAILURES; }
+
+function buildRequest(){
+  return {
+    tariff: {preset: el('tariff').value === 'e7' ? 'economy7' : el('tariff').value},
+    demand: {profile: el('profile').value, annual_kwh: +el('annual').value},
+    vehicle: {
+      battery_kwh: +el('cap').value,
+      charge_kw: +el('imrate').value,
+      discharge_kw: +el('drate').value,
+      round_trip_efficiency: (+el('rte').value)/100
+    },
+    driver: {
+      plug_in: el('pin').value, unplug: el('pout').value, ready_by: el('ready').value,
+      start_soc_pct: +el('startsoc').value,
+      target_soc_pct: +el('targetsoc').value,
+      reserve_soc_pct: +el('minsoc').value
+    },
+    scenarios: ['unmanaged','v1g','v2h','v2g','v2h_v2g']
+  };
+}
+
+var REMOTE_KEY = {unmanaged:'unmanaged', v1g:'v1g', v2h:'v2h', v2g:'v2g', v2hv2g:'v2h_v2g'};
+
+/* The service returns everything rotated to start at plug-in; the charts index
+   prices and demand by time of day, so rotate those back. */
+function adopt(json, cfg){
+  var pin = cfg.pin, i;
+  function unrotate(arr){
+    var out = new Array(48);
+    for(i=0;i<48;i++) out[(pin + i) % 48] = arr[i];
+    return out;
+  }
+  var ctx = json.context;
+  var next = Object.assign({}, cfg, {
+    pImp: unrotate(ctx.import_p_per_kwh),
+    pExp: unrotate(ctx.export_p_per_kwh),
+    home: unrotate(ctx.home_demand_kwh),
+    plugDur: ctx.plugged_periods,
+    readyOff: ctx.ready_by_offset
+  });
+
+  var all = {};
+  for(var local in REMOTE_KEY){
+    var r = json.results[REMOTE_KEY[local]];
+    if(!r) return null;                         // partial response: keep the local solve
+    all[local] = {
+      ch: r.dispatch.grid_to_battery,
+      dh: r.dispatch.battery_to_home,
+      dg: r.dispatch.battery_to_grid,
+      gd: r.dispatch.grid_to_home,
+      soc: r.soc_kwh,
+      cost: r.whole_home_cost_gbp,
+      gridImport: r.grid_import_kwh,
+      gridExport: r.grid_export_kwh,
+      evImport: r.ev_import_kwh,
+      throughput: r.battery_throughput_kwh,
+      cycles: r.equivalent_full_cycles,
+      shortfall: r.target_shortfall_kwh,
+      feasible: r.status === 'Optimal'
+    };
+  }
+  return {cfg: next, all: all, notes: json.notes || [], solver: json.solver || {}};
+}
+
+function askService(cfg){
+  if(api.inflight) api.inflight.abort();
+  var controller = new AbortController();
+  api.inflight = controller;
+  var expiry = setTimeout(function(){ controller.abort(); }, REQUEST_TIMEOUT_MS);
+
+  fetch(API_BASE + '/optimise', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(buildRequest()),
+    signal: controller.signal
+  })
+  .then(function(res){
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  })
+  .then(function(json){
+    var adopted = adopt(json, cfg);
+    if(!adopted) throw new Error('unexpected response shape');
+    // Inputs may have moved on while the request was in flight.
+    if(state.token !== cfg.token) return;
+    api.failures = 0;
+    state.cfg = adopted.cfg;
+    state.all = adopted.all;
+    state.remoteNotes = adopted.notes;
+    state.source = 'cloud';
+    state.solveMs = adopted.solver.solve_ms;
+    paint();
+  })
+  .catch(function(err){
+    if(err && err.name === 'AbortError' && state.token !== cfg.token) return;  // superseded
+    api.failures += 1;
+    if(state.token === cfg.token){ state.source = 'local'; paint(); }
+  })
+  .finally(function(){
+    clearTimeout(expiry);
+    if(api.inflight === controller) api.inflight = null;
+  });
+}
+
+/* ===================== wiring ===================== */
+
+function el(id){ return document.getElementById(id); }
+
+var state = {scenario:'v2hv2g', cfg:null, all:null, source:'browser', remoteNotes:[], solveMs:null, token:0};
+var SC_LABEL = {unmanaged:'Unmanaged', v1g:'V1G', v2h:'V2H', v2g:'V2G', v2hv2g:'V2H + V2G'};
+
+function runAll(){
+  var cfg = readConfig();
+  var V1G_RTE = 1 + (cfg.rte - 1)/2;   // the one-way path loses less than a round trip
+
+  cfg.token = ++state.token;
+  state.cfg = cfg;
+  state.remoteNotes = [];
+  state.solveMs = null;
+  state.source = apiEnabled() ? 'browser-pending' : 'browser';
+  state.all = {
+    unmanaged: solveUnmanaged(cfg, V1G_RTE),
+    v1g:       solveStream(cfg, false, false, V1G_RTE),
+    v2h:       solveStream(cfg, true,  false),
+    v2g:       solveStream(cfg, false, true),
+    v2hv2g:    solveStream(cfg, true,  true)
+  };
+  paint();
+
+  // Then ask the real model, debounced so dragging a slider sends one request.
+  if(apiEnabled()){
+    clearTimeout(api.timer);
+    api.timer = setTimeout(function(){ askService(cfg); }, 300);
+  }
+}
+
+function paint(){
+  var cfg = state.cfg, all = state.all, r = all[state.scenario];
+  var base = all.unmanaged.cost;
+
+  var msgs = [];
+  if(cfg.readyClamped) msgs.push('Ready-by time falls outside the plug-in window, so it is treated as the unplug time.');
+  if(all.v1g.shortfall > 0.05) msgs.push('The target state of charge is not reachable in this window — short by ' +
+      fmt(all.v1g.shortfall,1) + ' kWh at the ready-by time. Plug in earlier, raise the charge rate, or lower the target.');
+  if(state.source === 'local'){
+    msgs.push('The optimiser service did not answer, so this was solved in your browser. Same model, same numbers.');
+  }
+  // Notes the service raises that the browser solver does not, such as a car
+  // arriving below its own reserve. Skip the two the checks above already cover.
+  (state.remoteNotes || []).forEach(function(note){
+    if(/not reachable|ready_by/.test(note)) return;
+    msgs.push(note.charAt(0).toUpperCase() + note.slice(1) + '.');
+  });
+  if(msgs.length){
+    el('warn').hidden = false;
+    el('warn').innerHTML = '<div class="flag">' + msgs.map(esc).join('<br>') + '</div>';
+  } else { el('warn').hidden = true; }
+
+  var bestKey = ['v1g','v2h','v2g','v2hv2g'].reduce(function(a,b){ return all[b].cost < all[a].cost ? b : a; }, 'v1g');
+  var bestSave = (base - all[bestKey].cost)*365;
+  var v2xGain = (all.v1g.cost - all.v2hv2g.cost)*365;
+
+  el('tiles').innerHTML =
+    tile('Best annual saving', money(bestSave).replace('.00',''), SC_LABEL[bestKey] + ', vs unmanaged', true) +
+    tile('V2X above V1G', money(v2xGain).replace('.00',''), 'what bidirectional adds') +
+    tile('Exported to grid', fmt(r.gridExport,1) + ' kWh', SC_LABEL[state.scenario] + ', per day') +
+    tile('Battery cycling', fmt(r.cycles,2) + '×', 'full-cycle equivalents per day');
+
+  var host = el('stack');
+  var w = Math.max(300, host.clientWidth);
+  el('c-price').innerHTML = priceChart(w, cfg);
+  el('c-disp').innerHTML  = dispatchChart(w, cfg, r);
+  el('c-soc').innerHTML   = socChart(w, cfg, r);
+  el('c-comp').innerHTML  = compChart(Math.max(280, el('c-comp').clientWidth || w), cfg, all);
+
+  var order = ['unmanaged','v1g','v2h','v2g','v2hv2g'];
+  var cols = {unmanaged:'var(--muted)', v1g:'var(--s1)', v2h:'var(--s3)', v2g:'var(--s4)', v2hv2g:'var(--link)'};
+  el('tbody').innerHTML = order.map(function(k){
+    var x = all[k], save = (base - x.cost)*365;
+    return '<tr'+(k===state.scenario?' class="hl"':'')+'>' +
+      '<td><span class="mk" style="background:'+cols[k]+'"></span>'+SC_LABEL[k]+'</td>' +
+      '<td>'+x.cost.toFixed(2)+'</td><td>'+fmt(x.gridImport,1)+'</td><td>'+fmt(x.gridExport,1)+'</td>' +
+      '<td>'+fmt(x.evImport,1)+'</td>' +
+      '<td>'+(k==='unmanaged' ? '—' : money(save).replace('.00','')) +'</td></tr>';
+  }).join('');
+
+  el('prov').textContent =
+    'Synthetic ' + TARIFF_NAME[cfg.tariffKind] + ' tariff, ' + el('profile').value.toUpperCase() +
+    ' domestic profile scaled to ' + (+el('annual').value).toLocaleString() + ' kWh a year. ' +
+    'Annual figures extrapolate this one optimised day — the production study samples a weekday and a weekend day in every month instead.';
+
+  var where = {
+    'browser':         'solved in browser',
+    'browser-pending': 'solved in browser · asking the service…',
+    'cloud':           'solved on Cloud Run' + (state.solveMs ? ' · ' + state.solveMs + ' ms' : ''),
+    'local':           'solved in browser · service unavailable'
+  }[state.source];
+  el('solvemsg').textContent = '5 programmes · ' + cfg.plugDur + ' plugged-in periods · ' + where;
+}
+
+// let the theme toggle redraw the SVGs, which carry baked-in var() colours
+window.__repaint = function(){ if(state.cfg) paint(); };
+
+function tile(lab, num, sub, lead){
+  return '<div class="tile'+(lead?' lead':'')+'"><div class="lab">'+esc(lab)+'</div>' +
+         '<div class="num">'+esc(num)+'</div><div class="sub">'+esc(sub)+'</div></div>';
+}
+
+function setupHover(){
+  var host = el('stack'), tip = el('tip');
+  function move(ev){
+    var cfg = state.cfg; if(!cfg) return;
+    var box = host.getBoundingClientRect();
+    var w = Math.max(300, host.clientWidth);
+    var pw = w - PAD.l - PAD.r;
+    var x = ev.clientX - box.left;
+    if(x < PAD.l || x > w - PAD.r){ tip.hidden = true; return; }
+    var i = Math.min(47, Math.max(0, Math.floor((x - PAD.l)/pw*48)));
+    var sp = cfg.sp(i), r = state.all[state.scenario];
+    var plugged = i < cfg.plugDur;
+    var rows = [
+      ['Import price', fmt(cfg.pImp[sp],1)+'p'],
+      ['Export price', fmt(cfg.pExp[sp],1)+'p'],
+      ['Home demand', fmt(cfg.home[sp],2)+' kWh'],
+      ['Grid→battery', (plugged?fmt(r.ch[i],2):'0.00')+' kWh'],
+      ['Grid→home', fmt(r.gd[i],2)+' kWh'],
+      ['Battery→home', (plugged?fmt(r.dh[i],2):'0.00')+' kWh'],
+      ['Battery→grid', (plugged?fmt(r.dg[i],2):'0.00')+' kWh'],
+      ['State of charge', plugged ? fmt(r.soc[i],1)+' kWh' : 'away']
+    ];
+    tip.innerHTML = '<div class="tt">'+clock(sp)+(plugged?'':' · unplugged')+'</div>' +
+      rows.map(function(q){ return '<div class="r"><i>'+q[0]+'</i><b>'+q[1]+'</b></div>'; }).join('');
+    tip.hidden = false;
+    var tw = tip.offsetWidth, th = tip.offsetHeight;
+    var left = x + 14; if(left + tw > w) left = x - tw - 14;
+    var top = ev.clientY - box.top - th - 12; if(top < 0) top = ev.clientY - box.top + 18;
+    tip.style.left = Math.max(0,left) + 'px';
+    tip.style.top = top + 'px';
+  }
+  host.addEventListener('mousemove', move);
+  host.addEventListener('mouseleave', function(){ tip.hidden = true; });
+}
+
+function bindRange(id, fmtFn){
+  var inp = el(id), out = el(id+'v');
+  function sync(){ if(out) out.textContent = fmtFn(+inp.value); }
+  inp.addEventListener('input', function(){ sync(); runAll(); });
+  sync();
+}
+
+function init(){
+  bindRange('annual', function(v){ return v.toLocaleString() + ' kWh'; });
+  bindRange('cap', function(v){ return v + ' kWh'; });
+  bindRange('imrate', function(v){ return v.toFixed(1); });
+  bindRange('drate', function(v){ return v.toFixed(1); });
+  bindRange('rte', function(v){ return v + '%'; });
+  bindRange('startsoc', function(v){ return v + '%'; });
+  bindRange('targetsoc', function(v){ return v + '%'; });
+  bindRange('minsoc', function(v){ return v + '%'; });
+
+  ['tariff','profile','pin','pout','ready'].forEach(function(id){
+    el(id).addEventListener('change', runAll);
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.scen'), function(b){
+    b.addEventListener('click', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.scen'), function(o){
+        o.setAttribute('aria-selected', String(o === b));
+      });
+      state.scenario = b.dataset.sc;
+      paint();
+    });
+  });
+
+  el('tbtn').addEventListener('click', function(){
+    var box = el('tablebox'), open = box.hidden;
+    box.hidden = !open;
+    this.setAttribute('aria-expanded', String(open));
+    this.textContent = open ? 'Hide table' : 'Show table';
+  });
+
+  setupHover();
+  runAll();
+
+  var rt;
+  window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(paint, 120); });
+}
+
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+
+</body>
+</html>

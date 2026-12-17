@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sriram Badri</title>
+  <meta name="description" content="Sriram Badri — applied data science, forecasting and energy retail analytics. Birmingham, UK." />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --link: #047857;
+      --link-hover: #065f46;
+      --surface: #f9fafb;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111315;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #262a30;
+      --link: #34d399;
+      --link-hover: #6ee7b7;
+      --surface: #181b1f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Minimal Top Nav */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+      margin-bottom: 44px;
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .site-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    nav button {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    nav button:hover {
+      color: var(--text);
+    }
+
+    nav button.active {
+      color: var(--link);
+      font-weight: 500;
+    }
+
+    .theme-toggle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      padding-left: 8px;
+      border-left: 1px solid var(--border);
+    }
+
+    /* Typography */
+    h1 {
+      font-size: 2.1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px 0;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: var(--muted);
+      margin: 0 0 28px 0;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin: 34px 0 12px 0;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      margin: 0 0 18px 0;
+    }
+
+    a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--link-hover);
+      text-decoration: underline;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--link);
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+
+    /* Right Profile Box */
+    .profile-box {
+      float: right;
+      width: 200px;
+      margin: 4px 0 18px 28px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .avatar-placeholder {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .avatar-placeholder img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-meta {
+      line-height: 1.5;
+    }
+
+    .clearfix::after {
+      content: "";
+      display: table;
+      clear: both;
+    }
+
+    /* Lists & Entries */
+    .item {
+      margin-bottom: 26px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .item:last-child {
+      border-bottom: none;
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .item-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .item-date {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .item-org {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .item ul {
+      margin: 8px 0 0 0;
+      padding-left: 18px;
+    }
+
+    .item li {
+      margin-bottom: 6px;
+    }
+
+    .stack-line {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .links-line {
+      font-size: 0.92rem;
+      margin-top: 8px;
+    }
+
+    .links-line .sep {
+      color: var(--muted);
+      padding: 0 8px;
+    }
+
+    .skills-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .skills-list li {
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .skills-list strong {
+      color: var(--text);
+    }
+
+    .section-view {
+      display: none;
+    }
+
+    .section-view.active {
+      display: block;
+    }
+
+    footer {
+      margin-top: 64px;
+      padding: 24px 0 40px 0;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .profile-box {
+        float: none;
+        width: 150px;
+        margin: 0 0 20px 0;
+      }
+      header {
+        margin-bottom: 28px;
+      }
+    }
+
+    @media print {
+      header, footer, .no-print { display: none !important; }
+      body { background: #fff; color: #000; font-size: 11pt; }
+      .section-view { display: none !important; }
+      #view-cv { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-inner">
+      <a class="site-title" onclick="showTab('about')">Sriram Badri</a>
+      <nav>
+        <button id="nav-about" class="active" onclick="showTab('about')">about</button>
+        <button id="nav-projects" onclick="showTab('projects')">projects</button>
+        <button id="nav-cv" onclick="showTab('cv')">cv</button>
+        <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()" title="Toggle light/dark mode">dark</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ================= ABOUT ================= -->
+    <section id="view-about" class="section-view active clearfix">
+      <h1>Sriram Badri</h1>
+      <p class="subtitle">Applied Data Science, Forecasting &amp; Energy Retail Analytics &middot; Birmingham, UK</p>
+
+      <div class="profile-box">
+        <!-- Replace the SB div with <img src="your-photo.jpg" alt="Sriram Badri" /> when ready -->
+        <div class="avatar-placeholder">SB</div>
+        <div class="profile-meta">
+          Birmingham, UK<br />
+          <a href="mailto:sb.sij19@gmail.com">sb.sij19@gmail.com</a><br />
+          <a href="https://www.linkedin.com/in/sriram-badri/" target="_blank" rel="noopener">LinkedIn</a> &middot;
+          <a href="https://github.com/srirambadri" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+
+      <p>
+        I work at the intersection of applied data science, forecasting, and energy markets. Right now I'm a Senior Analyst at <a href="https://www.ovoenergy.com/" target="_blank" rel="noopener">OVO Energy</a>, where I build predictive models, automated data pipelines, and commercial analytics across GB energy retail, trading, and flexibility.
+      </p>
+
+      <p>
+        In OVO's Margins Team, I own time-series forecasting models for key GB Price Cap components (CfD Levy, Capacity Market, BSUoS)—consistently outperforming industry benchmarks like Cornwall Insight across three consecutive periods—and partner with trading teams on wholesale and non-commodity hedging. Before moving into Margins, I worked in OVO's Value Team analysing customer and asset behaviour in BigQuery and Looker, building MILP optimisation models for <a href="v2x/">V2X</a> and Heat-pump+ propositions, and wiring up automated DSO bidding pipelines via the Piclo API.
+      </p>
+
+      <p>
+        Before moving to the UK, I spent several years in Germany working on energy data science and robotics. At FH Aachen and the Solar Institute J&uuml;lich, I built continuous demand forecasting and anomaly detection pipelines on European power market data (SMARD, ENTSO-E) using Python, scikit-learn, PyTorch, TimescaleDB, Tableau, Databricks, and AWS, and led a nationally funded building decarbonisation programme. Earlier, I worked at PEM Motion, RWTH Aachen, and Fraunhofer on computer vision and autonomous navigation for EV assembly stations and mobile robots.
+      </p>
+
+      <p>
+        Day to day, I work in Python, SQL, Git, and cloud data platforms (Databricks, AWS, GCP), and use modern LLM and AI-assisted development tooling (Claude, Copilot, RAG workflows) to speed up analysis and prototyping. I'm fluent in English and German, hold an M.Sc. in Mechatronics from Aachen University of Applied Sciences, and am an AWS Certified Machine Learning Engineer &ndash; Associate.
+      </p>
+
+      <p>
+        If you're working on applied data science, forecasting, or energy retail and flexibility platforms, feel free to <a href="mailto:sb.sij19@gmail.com">get in touch</a>.
+      </p>
+    </section>
+
+    <!-- ================= PROJECTS ================= -->
+    <section id="view-projects" class="section-view">
+      <h1>Projects &amp; Selected Work</h1>
+      <p class="subtitle">A few things I've built across forecasting, energy retail analytics, and robotics.</p>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">V2X Value Analysis &mdash; EV Dispatch Optimiser</span>
+          <span class="item-date">OVO Energy (Value)</span>
+        </div>
+        <p>
+          A half-hourly mixed-integer programme that works out what a bidirectional EV is actually worth to a household &mdash; separating smart charging (V1G) from vehicle-to-home and vehicle-to-grid, so a retail proposition can be priced on what the flexibility earns rather than what the hardware can do. Python and PuLP against CBC, swept across 577,368 driver and vehicle configurations over twelve months as a containerised batch job.
+        </p>
+        <div class="links-line">
+          <a href="v2x/">Run the optimiser &rarr;</a>
+          <span class="sep">&middot;</span>
+          <span style="color: var(--muted); font-size: 0.88rem;">solves in your browser; change the tariff, battery or driver behaviour and the dispatch re-solves</span>
+        </div>
+        <div class="stack-line">Python &middot; PuLP / CBC &middot; MILP &middot; pandas &middot; Docker &middot; Terraform &middot; GCP &middot; GitHub Actions</div>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">V2G Charging Hub Optimiser</span>
+          <span class="item-date">Personal</span>
+        </div>
+        <p>
+          A MILP for an EV charging hub run as a smart microgrid &mdash; rooftop PV, a battery energy storage system, a grid connection and a fleet of EVs with their own arrival times and departure SoC requirements. The model picks the power flows that minimise lifetime investment and operating cost while every vehicle still leaves charged, using German SMARD market, load and generation data.
+        </p>
+        <div class="links-line">
+          <a href="https://github.com/srirambadri/Energy/tree/main/V2G_Optimiser" target="_blank" rel="noopener">Code and results on GitHub &rarr;</a>
+        </div>
+        <div class="stack-line">Python &middot; MILP &middot; PuLP &middot; SMARD &middot; PV &amp; BESS Integration</div>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">GB Price Cap &amp; Non-Commodity Cost Forecasting</span>
+          <span class="item-date">OVO Energy (Margins)</span>
+        </div>
+        <p>
+          Owned end-to-end time-series forecasting models for CfD Levy, Capacity Market, and BSUoS components, outperforming benchmarks like Cornwall Insight across three consecutive periods. Automated manual workflows under Git version control, maintained the import/export price stack, and partnered with trading teams on wholesale and non-commodity hedging.
+        </p>
+        <div class="stack-line">Python &middot; SQL &middot; Time-Series Forecasting &middot; Elexon &middot; Git</div>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">Customer &amp; Asset Behaviour Analytics + DSO Bidding</span>
+          <span class="item-date">OVO Energy (Value)</span>
+        </div>
+        <p>
+          Analysed large-scale customer and asset behaviour in BigQuery and Looker to inform retail pricing and evaluate the Heat-pump+ proposition. Designed peak load management strategies for the Scottish Highlands and built automated Piclo API telemetry and bidding pipelines with data engineering.
+        </p>
+        <div class="stack-line">Python &middot; BigQuery &middot; Dataform &middot; Looker &middot; Piclo API</div>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">European Power Market Forecasting &amp; Streaming Anomaly Detection</span>
+          <span class="item-date">FH Aachen</span>
+        </div>
+        <p>
+          Built automated ingestion and continuous demand forecasting workflows combining SMARD and ENTSO-E market feeds with ERA5/HRES weather data using scikit-learn, PyTorch (DARTS, Nixtla), TimescaleDB, and Tableau. Deployed real-time anomaly detection pipelines on Databricks and AWS (Kinesis, Lambda, S3) to safeguard sensor data quality.
+        </p>
+        <div class="links-line">
+          <a href="https://github.com/srirambadri/Energy/tree/main/Consumption_forecasting" target="_blank" rel="noopener">Forecasting code &rarr;</a>
+          <span class="sep">&middot;</span>
+          <a href="https://github.com/srirambadri/Energy/tree/main/Analysis_ENTSO_E" target="_blank" rel="noopener">ENTSO-E analysis &rarr;</a>
+        </div>
+        <div class="stack-line">Python &middot; PyTorch &middot; scikit-learn &middot; TimescaleDB &middot; Tableau &middot; Databricks &middot; AWS</div>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">BIMScanModeler &amp; PV-eCarPort Smart EV Hub</span>
+          <span class="item-date">Solar Institute J&uuml;lich</span>
+        </div>
+        <p>
+          Led cross-functional data science and engineering workstreams on a nationally funded building decarbonisation programme (securing follow-on government funding), and built a data-driven smart charging controller integrating rooftop PV, battery storage, and short-term demand forecasting.
+        </p>
+        <div class="stack-line">Python &middot; Demand Forecasting &middot; Optimisation &middot; BESS &amp; PV Integration</div>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">Autonomous Perception &amp; EV Assembly Automation</span>
+          <span class="item-date">PEM Motion &middot; RWTH Aachen &middot; Fraunhofer</span>
+        </div>
+        <p>
+          Applied computer vision (TensorFlow) and C++/Python software engineering to semi-autonomous EV assembly stations and an autonomous delivery robot (A4Blue), achieving 95% obstacle detection accuracy and a 30% reduction in operational downtime.
+        </p>
+        <div class="stack-line">Python &middot; C++ &middot; TensorFlow &middot; Computer Vision &middot; Sensor Fusion</div>
+      </div>
+    </section>
+
+    <!-- ================= CV ================= -->
+    <section id="view-cv" class="section-view">
+      <div class="item-header" style="margin-bottom: 24px;">
+        <div>
+          <h1 style="margin-bottom: 4px;">CV</h1>
+          <p class="subtitle" style="margin-bottom: 0;">Sriram Badri &middot; Birmingham, UK &middot; sb.sij19@gmail.com</p>
+        </div>
+        <button onclick="window.print()" class="no-print" style="background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer;">
+          Print / Save PDF
+        </button>
+      </div>
+
+      <h2>Skills</h2>
+      <div class="item">
+        <ul class="skills-list">
+          <li><strong>Languages &amp; Querying:</strong> Python (Pandas, NumPy, SciPy), SQL, C++</li>
+          <li><strong>Data Science &amp; ML:</strong> scikit-learn, PyTorch, TensorFlow, XGBoost, LightGBM, DARTS, Nixtla; Time-Series Forecasting, Regression, Classification, Clustering, Anomaly Detection, MILP Optimisation</li>
+          <li><strong>Cloud &amp; Data Platforms:</strong> Databricks, AWS (Certified ML Engineer &ndash; Associate; SageMaker, Kinesis, Lambda, S3), GCP (BigQuery, Dataform), TimescaleDB, PostgreSQL</li>
+          <li><strong>MLOps, GenAI &amp; Engineering:</strong> Git (branching, pull requests, code review), Docker, MLflow, CI/CD, API Integrations; LLMs, RAG, LangChain, AI-Assisted Development (Claude, GitHub Copilot)</li>
+          <li><strong>BI &amp; Visualisation:</strong> Tableau, Looker, Grafana</li>
+          <li><strong>Domain:</strong> GB &amp; EU Energy Retail, I&amp;C / Wholesale &amp; Non-Commodity Cost Modelling, Customer &amp; Asset Behaviour Analytics, Regulatory &amp; Market Data (Elexon, ENTSO-E, SMARD)</li>
+        </ul>
+      </div>
+
+      <h2>Experience</h2>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">Senior Analyst &ndash; Margins Team</span>
+          <span class="item-date">09/2025 &ndash; Present</span>
+        </div>
+        <div class="item-org">OVO Energy &middot; Bristol / Birmingham, UK</div>
+        <ul>
+          <li>Owned end-to-end time-series forecasting models in Python and SQL for key GB Energy Price Cap components (CfD Levy, Capacity Market, BSUoS), consistently outperforming industry benchmarks such as Cornwall Insight across three consecutive periods.</li>
+          <li>Automated manual forecasting and reporting pipelines with Git version control and validation checks, improving model reliability and coaching junior analysts on reproducible analytical workflows.</li>
+          <li>Partnered with trading teams on wholesale and non-commodity (CfD) hedging strategies, extracting insights from trading and Elexon settlement data and translating model drivers into clear commercial decisions for senior leadership.</li>
+          <li>Built and maintained the import/export price stack for downstream analytical users, ensuring transparent communication of regulatory and market assumptions.</li>
+        </ul>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">Senior Analyst &ndash; Value Team</span>
+          <span class="item-date">09/2025 &ndash; Present</span>
+        </div>
+        <div class="item-org">OVO Energy &middot; Bristol / Birmingham, UK</div>
+        <ul>
+          <li>Analysed large-scale customer and asset behaviour datasets in BigQuery and Looker to evaluate proposition performance, identify value leakage, and inform retail pricing strategies.</li>
+          <li>Developed mathematical optimisation (MILP) and predictive models for V2X and Heat-pump+ propositions, quantifying customer bill reductions alongside local constraint market revenues.</li>
+          <li>Designed data-driven peak load management strategies to prioritise vulnerable customers and mitigate regional network constraints in the Scottish Highlands.</li>
+          <li>Built and maintained automated data pipelines, Piclo API telemetry integrations, and anomaly monitoring controls in collaboration with data engineering to support live DSO market bidding.</li>
+        </ul>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">Senior NetZero Associate</span>
+          <span class="item-date">05/2023 &ndash; 05/2025</span>
+        </div>
+        <div class="item-org">Institute for Smart Building Engineering, FH Aachen &middot; Germany</div>
+        <ul>
+          <li>Built automated end-to-end data ingestion and continuous demand forecasting workflows using Python, scikit-learn, PyTorch (DARTS, Nixtla), TimescaleDB, and Tableau, integrating European power market data (SMARD, ENTSO-E) with weather datasets (ERA5, HRES).</li>
+          <li>Deployed real-time anomaly detection and operational monitoring pipelines on Databricks and AWS (Kinesis, Lambda, S3) to safeguard data quality across continuous sensor streams.</li>
+          <li>Led techno-economic modelling to optimise a municipality's energy system, quantifying commercial and operational trade-offs across battery storage, EV charging, heat pumps, and building retrofits.</li>
+        </ul>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">Lead Data Scientist</span>
+          <span class="item-date">05/2021 &ndash; 04/2023</span>
+        </div>
+        <div class="item-org">Solar Institute J&uuml;lich &middot; Germany</div>
+        <ul>
+          <li>Led cross-functional data science and engineering workstreams across research engineers, industry consultants, and external partners to deliver a nationally funded building decarbonisation programme (BIMScanModeler).</li>
+          <li>Managed competing analytical deliverables, milestone trend analyses, budgets, and technical reporting, securing follow-on government funding.</li>
+          <li>Designed and delivered a data-driven smart charging and energy management system for an EV charging hub (PV-eCarPort), integrating PV, battery storage, and short-term demand forecasting.</li>
+        </ul>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">AI &amp; Software Development Engineer</span>
+          <span class="item-date">12/2017 &ndash; 02/2021</span>
+        </div>
+        <div class="item-org">PEM Motion GmbH &middot; Germany</div>
+        <ul>
+          <li>Applied machine learning, computer vision (TensorFlow), and software engineering to develop semi-autonomous agile stations for electric vehicle assembly.</li>
+          <li>Contributed to production code quality, Git-based peer review, validation testing, and scalable deployment workflows with a focus on operational reliability.</li>
+        </ul>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">Research Assistant</span>
+          <span class="item-date">06/2014 &ndash; 12/2017</span>
+        </div>
+        <div class="item-org">RWTH Aachen &amp; Fraunhofer &middot; Germany</div>
+        <ul>
+          <li>Developed an optimisation model to identify optimal commercial locations for EV charging hubs (RWTH Aachen).</li>
+          <li>Collaborated with an SME to engineer a computer-vision autonomous delivery robot for assembly line operations (A4Blue), achieving 95% obstacle detection accuracy and 30% downtime reduction.</li>
+        </ul>
+      </div>
+
+      <h2>Education, Certifications &amp; Publications</h2>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">M.Sc. Mechatronics</span>
+          <span class="item-date">09/2013 &ndash; 02/2018</span>
+        </div>
+        <div class="item-org">Aachen University of Applied Sciences, Germany</div>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">B.E. Electronics &amp; Communication</span>
+          <span class="item-date">08/2009 &ndash; 05/2013</span>
+        </div>
+        <div class="item-org">Anna University, Chennai, India</div>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">Certifications &amp; Languages</span>
+          <span class="item-date">2025</span>
+        </div>
+        <ul>
+          <li>AWS Certified Machine Learning Engineer &ndash; Associate (2025)</li>
+          <li>Code-Based Electricity Markets Course, Barcelona School of Economics</li>
+          <li>Fluent in English (C1) &amp; German (C1)</li>
+        </ul>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">Publications</span>
+          <span class="item-date">09/2024</span>
+        </div>
+        <ul>
+          <li><em>DiggiTwin: End-to-end use of digital twins to realise a climate-neutral building stock</em></li>
+          <li><em>Data-driven non-intrusive method of accessing building envelope</em></li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="container">
+    <span>&copy; 2026 Sriram Badri</span>
+    <span>Birmingham, UK</span>
+  </footer>
+
+  <script>
+    function showTab(tab) {
+      document.querySelectorAll('.section-view').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('nav button[id^="nav-"]').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+      document.getElementById('nav-' + tab).classList.add('active');
+      history.replaceState(null, '', tab === 'about' ? location.pathname : '#' + tab);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-btn');
+      if (root.getAttribute('data-theme') === 'dark') {
+        root.removeAttribute('data-theme');
+        btn.textContent = 'dark';
+        try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      } else {
+        root.setAttribute('data-theme', 'dark');
+        btn.textContent = 'light';
+        try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+      }
+    }
+
+    // restore theme and deep-link to a tab (#projects, #cv)
+    (function () {
+      try {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          document.getElementById('theme-btn').textContent = 'light';
+        }
+      } catch (e) {}
+      const h = location.hash.replace('#', '');
+      if (h === 'projects' || h === 'cv') showTab(h);
+    })();
+  </script>
+
+</body>
+</html>
