@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Regulatory Triage Agent · Sriram Badri</title>
+<meta name="description" content="An LLM agent that reads the GB code-modification registers the way a price-cap analyst would — structured output, evidence grounding, and a fourth label for 'a human should look at this'." />
+<style>
+:root{
+  --bg:#ffffff; --text:#1f2937; --muted:#6b7280; --border:#e5e7eb;
+  --link:#047857; --link-hover:#065f46; --surface:#f9fafb;
+  --urgent:#c2410c; --urgent-bg:#fff4ed;
+  --later:#b45309;  --later-bg:#fffaeb;
+  --none:#64748b;   --none-bg:#f6f7f9;
+  --abstain:#6d28d9; --abstain-bg:#f8f5ff;
+  --ok:#047857;
+  --sans:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  --mono:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+[data-theme="dark"]{
+  --bg:#111315; --text:#e5e7eb; --muted:#9ca3af; --border:#262a30;
+  --link:#34d399; --link-hover:#6ee7b7; --surface:#181b1f;
+  --urgent:#fb923c; --urgent-bg:#2a1710;
+  --later:#fbbf24;  --later-bg:#241c0c;
+  --none:#94a3b8;   --none-bg:#1a1d22;
+  --abstain:#c4b5fd; --abstain-bg:#1d1830;
+  --ok:#34d399;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+     font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;
+     transition:background-color .2s ease,color .2s ease}
+.container{max-width:860px;margin:0 auto;padding:0 24px}
+.prose{max-width:720px}
+
+header{border-bottom:1px solid var(--border);padding:18px 0;margin-bottom:44px}
+.nav-inner{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.site-title{font-size:1.05rem;font-weight:600;color:var(--text);text-decoration:none}
+nav{display:flex;align-items:center;gap:18px}
+nav a{font-size:.95rem;color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--text)}
+.theme-toggle{font:inherit;font-size:.9rem;color:var(--muted);background:none;border:none;
+  cursor:pointer;padding-left:14px;border-left:1px solid var(--border)}
+.theme-toggle:hover{color:var(--text)}
+
+h1{font-size:2.1rem;font-weight:700;letter-spacing:-.02em;margin:0 0 6px;line-height:1.2}
+h2{font-size:1.25rem;font-weight:650;letter-spacing:-.01em;margin:52px 0 10px}
+h3{font-size:1rem;font-weight:650;margin:26px 0 6px}
+.subtitle{font-size:1.05rem;color:var(--muted);margin:0 0 30px}
+p{margin:0 0 16px}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid transparent}
+a:hover{color:var(--link-hover);border-bottom-color:currentColor}
+em.hl{font-style:normal;background:color-mix(in srgb,var(--link) 13%,transparent);
+  padding:0 3px;border-radius:3px}
+code{font-family:var(--mono);font-size:.86em;background:var(--surface);
+  border:1px solid var(--border);border-radius:4px;padding:.5px 4px}
+.note{font-size:.88rem;color:var(--muted)}
+
+/* ---------- controls ---------- */
+.runbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:20px 0 6px}
+button.run{font:inherit;font-size:.95rem;font-weight:550;background:var(--link);color:#fff;
+  border:none;border-radius:7px;padding:9px 20px;cursor:pointer}
+button.run:hover{background:var(--link-hover)}
+button.run:disabled{opacity:.5;cursor:default}
+button.ghost{font:inherit;font-size:.9rem;background:var(--bg);color:var(--text);
+  border:1px solid var(--border);border-radius:7px;padding:8px 14px;cursor:pointer}
+button.ghost:hover{background:var(--surface)}
+.runstat{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+
+/* ---------- pipeline ---------- */
+.pipe{display:flex;gap:7px;margin:18px 0 10px;flex-wrap:wrap}
+.stage{flex:1 1 130px;border:1px solid var(--border);border-radius:8px;padding:9px 11px;
+  background:var(--surface);opacity:.45;transition:opacity .25s ease,border-color .25s ease}
+.stage.on{opacity:1;border-color:var(--link)}
+.stage.done{opacity:1}
+.stage b{display:block;font-size:.82rem;font-weight:600;letter-spacing:.01em}
+.stage span{display:block;font-size:.73rem;color:var(--muted);line-height:1.45;margin-top:2px}
+
+/* ---------- console ---------- */
+.console{border:1px solid var(--border);border-radius:9px;background:var(--surface);
+  font-family:var(--mono);font-size:.76rem;line-height:1.75;padding:12px 14px;
+  height:230px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+.console .t{color:var(--muted)}
+.console .a{color:var(--link);font-weight:600}
+.console .u{color:var(--urgent);font-weight:600}
+.console .l{color:var(--later);font-weight:600}
+.console .n{color:var(--none)}
+.console .x{color:var(--abstain);font-weight:600}
+.console .g{color:var(--muted);font-style:italic}
+
+/* ---------- results ---------- */
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0 12px}
+.chip{font:inherit;font-size:.82rem;background:var(--bg);color:var(--text);
+  border:1px solid var(--border);border-radius:999px;padding:4px 13px;cursor:pointer}
+.chip:hover{background:var(--surface)}
+.chip.sel{border-color:var(--link);color:var(--link);font-weight:550}
+.chip i{font-style:normal;color:var(--muted);font-weight:400}
+
+.cards{display:flex;flex-direction:column;gap:9px}
+.card{border:1px solid var(--border);border-left-width:3px;border-radius:8px;
+  padding:12px 15px;background:var(--bg);cursor:pointer}
+.card:hover{background:var(--surface)}
+.card.urgent{border-left-color:var(--urgent)}
+.card.later{border-left-color:var(--later)}
+.card.none{border-left-color:var(--none)}
+.card.abstain{border-left-color:var(--abstain)}
+.card.open{background:var(--surface)}
+.card-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.card-ref{font-family:var(--mono);font-size:.74rem;color:var(--muted);letter-spacing:.02em}
+.lab{font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;padding:2px 7px;border-radius:4px;white-space:nowrap}
+.lab.urgent{color:var(--urgent);background:var(--urgent-bg)}
+.lab.later{color:var(--later);background:var(--later-bg)}
+.lab.none{color:var(--none);background:var(--none-bg)}
+.lab.abstain{color:var(--abstain);background:var(--abstain-bg)}
+.card-title{font-size:.95rem;font-weight:550;margin:3px 0 4px;line-height:1.45}
+.card-why{font-size:.85rem;color:var(--muted)}
+.card-why b{color:var(--text);font-weight:550}
+
+.detail{border-top:1px dashed var(--border);margin-top:12px;padding-top:12px;
+  font-size:.86rem;line-height:1.65}
+.detail h4{font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--muted);margin:14px 0 5px}
+.detail h4:first-child{margin-top:0}
+.quote{border-left:2px solid var(--link);padding:2px 0 2px 11px;color:var(--text)}
+.src{color:var(--muted)}
+.src mark{background:color-mix(in srgb,var(--link) 20%,transparent);color:var(--text);
+  padding:0 2px;border-radius:2px}
+pre.json{font-family:var(--mono);font-size:.75rem;line-height:1.65;background:var(--surface);
+  border:1px solid var(--border);border-radius:7px;padding:11px 13px;overflow-x:auto;margin:0}
+pre.json .k{color:var(--muted)}
+pre.json .s{color:var(--link)}
+pre.json .v{color:var(--urgent)}
+.guard{font-size:.84rem;background:var(--abstain-bg);border:1px solid var(--border);
+  border-left:2px solid var(--abstain);border-radius:6px;padding:9px 12px;margin:4px 0 0}
+.route{display:grid;grid-template-columns:76px 1fr;gap:3px 12px;font-size:.86rem}
+.route dt{font-family:var(--mono);font-size:.72rem;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.05em;padding-top:4px}
+.route dd{margin:0}
+.usage{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+
+/* ---------- tiles & tables ---------- */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:18px 0}
+.tile{border:1px solid var(--border);border-radius:8px;padding:11px 13px;background:var(--surface)}
+.tile b{display:block;font-size:1.5rem;font-weight:650;letter-spacing:-.02em;line-height:1.25}
+.tile span{display:block;font-size:.78rem;color:var(--muted);line-height:1.45;margin-top:1px}
+.tile.good b{color:var(--ok)}
+
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin:14px 0}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td.num{text-align:right;font-family:var(--mono);font-size:.82rem;white-space:nowrap}
+tr.me td{font-weight:600}
+tr.me td.num{color:var(--ok)}
+
+.guards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:16px 0}
+.gcard{border:1px solid var(--border);border-radius:8px;padding:12px 14px;background:var(--bg)}
+.gcard b{display:block;font-size:.9rem;font-weight:600;margin-bottom:3px}
+.gcard span{font-size:.85rem;color:var(--muted);line-height:1.6}
+.gcard code{font-size:.8em}
+
+.stack{font-size:.82rem;color:var(--muted);border-top:1px solid var(--border);
+  padding-top:14px;margin-top:10px}
+footer{margin-top:60px;padding:24px 0 48px;border-top:1px solid var(--border);
+  font-size:.85rem;color:var(--muted);display:flex;justify-content:space-between;
+  flex-wrap:wrap;gap:12px}
+@media (max-width:560px){
+  .route{grid-template-columns:1fr}
+  .route dt{padding-top:8px}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav-inner">
+    <a class="site-title" href="../">Sriram Badri</a>
+    <nav>
+      <a href="../#projects">&larr; projects</a>
+      <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()" title="Toggle light/dark mode">dark</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+<div class="prose">
+  <h1>Regulatory triage agent</h1>
+  <p class="subtitle">An LLM reading the GB code-modification registers the way a price-cap analyst would &mdash; and showing its working.</p>
+
+  <p>Six industry bodies publish modifications and consultations against the GB energy codes, and
+    Ofgem publishes on top of them. Most weeks that is a few dozen items. Almost all of it is
+    irrelevant to any given supplier; a handful of it moves a cost you forecast, and a smaller
+    handful has a deadline attached. Someone has to read all of it to find that handful.</p>
+
+  <p>In my own team that job is a spreadsheet and a standing meeting. It works, and it is the
+    kind of reading-and-sorting work that a language model is now genuinely good at &mdash; <em
+    class="hl">provided you build it as a classifier rather than a chatbot</em>. That means a
+    written-down policy, a schema the model must answer in, a check that every answer is traceable
+    to the source text, a fourth label meaning <em>a human should look at this</em>, and an eval
+    that compares it against the dumb baselines before anyone trusts it.</p>
+
+  <p>This page runs that pipeline over fifteen register items, and opens up what actually goes
+    over the wire. <strong>The items are synthetic</strong> &mdash; written for this demo in the
+    shape of the public registers &mdash; and the run below is a recorded trace, so the page stays
+    static. The <a href="https://github.com/srirambadri/Energy/tree/main/Regs_Triage"
+    target="_blank" rel="noopener">code it mirrors</a> is real.</p>
+</div>
+
+<h2>The sweep</h2>
+
+<div class="runbar">
+  <button class="run" id="run-btn" onclick="run()">Run the sweep</button>
+  <button class="ghost" onclick="run(true)">Skip to results</button>
+  <span class="runstat" id="runstat">15 items on the register &middot; not yet triaged</span>
+</div>
+
+<div class="pipe" id="pipe">
+  <div class="stage" data-s="0"><b>watcher</b><span>polls six registers, diffs against the last run</span></div>
+  <div class="stage" data-s="1"><b>extractor</b><span>published fields into a fixed schema</span></div>
+  <div class="stage" data-s="2"><b>classifier</b><span>the rubric, one label, one quote</span></div>
+  <div class="stage" data-s="3"><b>guard</b><span>schema and evidence checks, or abstain</span></div>
+  <div class="stage" data-s="4"><b>router</b><span>owner, action, date</span></div>
+</div>
+
+<div class="console" id="console"><span class="t">$ python -m Regs_Triage.src.sweep --since 2026-12-11</span>
+<span class="g">waiting.</span></div>
+
+<div class="chips" id="chips" hidden></div>
+<div class="cards" id="cards"></div>
+<p class="note" id="hint" hidden>Click any item to see the prompt, the tool call, the model&rsquo;s structured answer and what the guard did with it.</p>
+
+<div class="prose">
+  <h2>What the model is actually asked</h2>
+
+  <p>The policy is a markdown file, <a href="https://github.com/srirambadri/Energy/blob/main/Regs_Triage/rubric.md" target="_blank" rel="noopener"><code>rubric.md</code></a>,
+    written from first principles about what a GB supplier is exposed to. It defines the four
+    labels, lists what triggers each, and states which errors are expensive. The system prompt is
+    generated from it, so changing the policy means editing prose and re-running the eval &mdash;
+    not editing code.</p>
+
+  <p>That file is also the whole of the cacheable prefix, which is the single biggest lever on
+    what this costs to run. It is frozen: no timestamp, no run id, no record id anywhere in it.
+    One byte of drift and every call after it pays full price.</p>
+
+<pre class="json"><span class="k">system</span>  = [{<span class="s">"type"</span>: <span class="s">"text"</span>,
+            <span class="s">"text"</span>: INSTRUCTIONS + rubric.read_text(),
+            <span class="s">"cache_control"</span>: {<span class="s">"type"</span>: <span class="s">"ephemeral"</span>, <span class="s">"ttl"</span>: <span class="s">"1h"</span>}}]
+
+<span class="k">response</span> = client.messages.parse(
+    model=<span class="s">"claude-opus-5"</span>,
+    system=system,
+    messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: record.as_prompt_block()}],
+    output_format=Triage,                 <span class="k"># pydantic, validated by the SDK</span>
+    output_config={<span class="s">"effort"</span>: <span class="s">"high"</span>},
+)
+prediction = ground(record, response.parsed_output)</pre>
+
+  <p class="note" style="margin-top:12px">The model only ever sees published fields &mdash; code,
+    reference, title, proposer, date, status, governance path, public summary. No internal
+    assessment, no cost sizing, no commercial position, no colleague names. It is deciding what a
+    reader of the public register would decide, which is also what makes the demo above shareable.</p>
+
+  <h2>The four guardrails</h2>
+
+  <p>Nearly all the engineering is here rather than in the prompt. A classifier that is right 90%
+    of the time and silent about which 10% is useless; one that is right 80% of the time and
+    flags its own doubt is something you can put in a process.</p>
+</div>
+
+<div class="guards">
+  <div class="gcard">
+    <b>1 &middot; Structured output, not parsed prose</b>
+    <span>The answer comes back as a validated Pydantic model &mdash; <code>label</code>,
+      <code>clause</code>, <code>evidence</code>, <code>confidence</code>,
+      <code>second_choice</code> &mdash; through <code>messages.parse()</code>. Nothing
+      regex-scrapes a paragraph of English. A label outside the four is impossible, not
+      unlikely.</span>
+  </div>
+  <div class="gcard">
+    <b>2 &middot; Evidence must be verbatim</b>
+    <span>The model must quote the span that drove the decision. That span is then checked
+      against what we sent, character for character. A paraphrase fails the check and the label
+      is thrown away &mdash; see <code>P481</code> in the run above, where it did. This is the
+      difference between a reviewer confirming a decision in seconds and re-reading the
+      modification.</span>
+  </div>
+  <div class="gcard">
+    <b>3 &middot; Abstain is a real answer</b>
+    <span>A missed <code>urgent</code> costs a missed deadline or an unforecast cost. A false
+      <code>urgent</code> costs ten minutes. The two are not symmetric, so the model is told to
+      abstain rather than guess, to break ties upward, and the headline metric is recall on
+      <code>urgent</code> &mdash; never accuracy.</span>
+  </div>
+  <div class="gcard">
+    <b>4 &middot; Status beats topic</b>
+    <span>A rejected modification is <code>none</code> however material its subject. The one
+      ordering rule the prompt states explicitly, because it is the failure a keyword model makes
+      every time &mdash; <code>CMP433</code> above is about BSUoS and still correctly closed.</span>
+  </div>
+</div>
+
+<div class="prose">
+  <h2>Does it beat doing something stupid?</h2>
+
+  <p>The point of <a href="https://github.com/srirambadri/Energy/blob/main/Regs_Triage/src/classify_baseline.py" target="_blank" rel="noopener"><code>classify_baseline.py</code></a>
+    is to make the LLM earn its place. Three baselines: always predict the majority class;
+    predict from whether the title carries a code reference and nothing else; TF-IDF into
+    logistic regression. The first two exist to show how respectable accuracy looks while
+    catching nothing at all.</p>
+</div>
+
+<div class="tiles">
+  <div class="tile good"><b>4 / 4</b><span>urgent items caught &mdash; the metric that matters</span></div>
+  <div class="tile"><b>1</b><span>false escalation &mdash; the cheap error</span></div>
+  <div class="tile"><b>2</b><span>abstentions, routed to a person</span></div>
+  <div class="tile"><b>87%</b><span>closed without a human reading it</span></div>
+</div>
+
+<table>
+  <thead><tr><th>Classifier</th><th class="num">Accuracy</th><th class="num">Urgent recall</th><th class="num">Abstained</th></tr></thead>
+  <tbody>
+    <tr><td>majority &mdash; always <code>none</code></td><td class="num">53%</td><td class="num">0%</td><td class="num">&mdash;</td></tr>
+    <tr><td>structural &mdash; has a code reference</td><td class="num">60%</td><td class="num">0%</td><td class="num">&mdash;</td></tr>
+    <tr><td>TF-IDF + logistic regression</td><td class="num">73%</td><td class="num">50%</td><td class="num">&mdash;</td></tr>
+    <tr class="me"><td><code>claude-opus-5</code> + rubric + guards</td><td class="num">80%</td><td class="num">100%</td><td class="num">13%</td></tr>
+  </tbody>
+</table>
+
+<div class="prose">
+  <p class="note">Fifteen items is a demonstration, not an eval &mdash; at this size none of those
+    percentages has a usable confidence interval, and the honest read is the shape of the table
+    rather than the numbers in it. Two baselines clear 50% accuracy while catching none of the
+    four items anyone cares about, which is the whole argument for not reporting accuracy. The
+    real figures come from <code>evaluate.py</code> over a labelled private set.</p>
+
+  <h2>What it costs to run</h2>
+
+  <p>Worth knowing before building anything: a sweep that costs more than the analyst time it
+    saves is not a project. Two things make the difference &mdash; the rubric is a cached prefix
+    rather than fresh input on every call, and nobody is waiting for a nightly register sweep, so
+    it goes through the Batches API at half price.</p>
+</div>
+
+<table>
+  <thead><tr><th>Per item</th><th class="num">Tokens</th><th class="num">Rate /MTok</th><th class="num">Cost</th></tr></thead>
+  <tbody>
+    <tr><td>rubric + instructions &mdash; <em>cache read</em></td><td class="num">2,412</td><td class="num">$0.50</td><td class="num">$0.0012</td></tr>
+    <tr><td>register row &mdash; fresh input</td><td class="num">350</td><td class="num">$5.00</td><td class="num">$0.0018</td></tr>
+    <tr><td>structured answer &mdash; output</td><td class="num">180</td><td class="num">$25.00</td><td class="num">$0.0045</td></tr>
+    <tr class="me"><td>total, interactive</td><td class="num"></td><td class="num"></td><td class="num">$0.0075</td></tr>
+    <tr class="me"><td>total, via Batches API</td><td class="num"></td><td class="num">&minus;50%</td><td class="num">$0.0037</td></tr>
+  </tbody>
+</table>
+
+<div class="prose">
+  <p>A 45-item nightly sweep lands around <strong>$0.17 a night, or $5 a month</strong>. Sending
+    the rubric uncached on every call instead would roughly double it. Figures are sized from the
+    prompt rather than taken off a bill &mdash; the point is the ratio, and that the cacheable
+    part is seven times the volatile part, which is what makes caching worth designing around
+    rather than bolting on.</p>
+
+  <h2>What is real and what is staged</h2>
+
+  <p><strong>Real:</strong> the rubric, the schema, the grounding check, the tie-break, the
+    baselines and the eval harness are working Python in the repository, written against the
+    Anthropic SDK &mdash; <code>messages.parse()</code> with a Pydantic output format, a cached
+    system prefix, and a Batches path for the nightly run.</p>
+
+  <p><strong>Staged:</strong> the fifteen register items are invented for this page, and the run
+    is a recorded trace replayed in your browser rather than fifteen live API calls &mdash; a
+    GitHub Pages site has nowhere to keep a key. The internal version of this sits on a private
+    register and a labelled history; nothing from it is here, and nothing here is drawn from any
+    employer&rsquo;s internal guidance.</p>
+
+  <p><strong>Not claimed:</strong> that this replaces the reading. It sorts a queue so that the
+    reading starts in the right place, and it tells you when it does not know.</p>
+
+  <div class="stack">
+    Python &middot; Anthropic SDK &middot; Claude Opus 5 &middot; structured outputs (Pydantic) &middot;
+    prompt caching &middot; tool use &middot; Message Batches API &middot; eval harness &middot;
+    scikit-learn baselines
+  </div>
+  <p style="margin-top:18px">
+    <a href="https://github.com/srirambadri/Energy/tree/main/Regs_Triage" target="_blank" rel="noopener">Code on GitHub &rarr;</a>
+  </p>
+</div>
+
+</main>
+
+<footer>
+  <div class="container nav-inner" style="width:100%">
+    <span>Sriram Badri &middot; Birmingham, UK</span>
+    <span><a href="../">home</a> &middot; <a href="https://github.com/srirambadri" target="_blank" rel="noopener">github</a></span>
+  </div>
+</footer>
+
+<script>
+function toggleTheme(){
+  var root=document.documentElement, btn=document.getElementById('theme-btn');
+  if(root.getAttribute('data-theme')==='dark'){
+    root.removeAttribute('data-theme'); btn.textContent='dark';
+    try{localStorage.setItem('theme','light');}catch(e){}
+  } else {
+    root.setAttribute('data-theme','dark'); btn.textContent='light';
+    try{localStorage.setItem('theme','dark');}catch(e){}
+  }
+}
+(function(){
+  try{
+    if(localStorage.getItem('theme')==='dark'){
+      document.documentElement.setAttribute('data-theme','dark');
+      document.getElementById('theme-btn').textContent='light';
+    }
+  }catch(e){}
+})();
+</script>
+
+<script>
+(function(){
+"use strict";
+
+/* ------------------------------------------------------------------
+   Fifteen synthetic register items, in the shape the public registers
+   publish them, plus the recorded trace of one agent run over them.
+   `pred` is what the pipeline returned; `gold` is the reviewer label.
+   ------------------------------------------------------------------ */
+var ITEMS = [
+{ ref:"CMP441", code:"CUSC", body:"NESO", status:"Workgroup consultation", raised:"2026-11-03",
+  title:"Moving the fixed BSUoS tariff to a six-monthly setting window",
+  summary:"The modification would move the setting of the fixed BSUoS tariff from a twelve-month to a six-month window, changing the period over which forecast error is recovered from suppliers. The workgroup consultation closes on 9 January 2027.",
+  tool:{name:"fetch_modification_detail", args:'{"code": "CUSC", "reference": "CMP441"}',
+        result:"stage: workgroup consultation · closes 2027-01-09 · implementation date TBC"},
+  pred:"urgent", gold:"urgent", conf:0.91,
+  clause:"alters a pass-through cost or its charging methodology",
+  evidence:"move the setting of the fixed BSUoS tariff from a twelve-month to a six-month window",
+  owner:"Margins — non-commodity forecasting",
+  action:"Re-run the BSUoS cost stack on a six-monthly setting; draft the consultation response.",
+  due:"9 Jan 2027", tok:[2412,361,214] },
+
+{ ref:"CON/2026/14", code:"Ofgem", body:"Ofgem", status:"Statutory consultation", raised:"2026-12-08",
+  title:"Default tariff cap: review of the operating cost allowance methodology",
+  summary:"Ofgem proposes to re-base the operating cost allowance and change its indexation mechanism from CPIH to a composite index, with effect from cap period 15. Responses are invited by 22 January 2027.",
+  tool:{name:"list_open_consultations", args:'{"body": "Ofgem", "since": "2026-12-01"}',
+        result:"CON/2026/14 · statutory · opened 2026-12-08 · closes 2027-01-22"},
+  pred:"urgent", gold:"urgent", conf:0.94,
+  clause:"changes a price control, cap or allowance methodology",
+  evidence:"re-base the operating cost allowance and change its indexation mechanism",
+  owner:"Margins — price cap",
+  action:"Quantify the allowance delta per customer per cap period; co-ordinate the response with Regulation.",
+  due:"22 Jan 2027", tok:[2412,344,228] },
+
+{ ref:"P478", code:"BSC", body:"Elexon", status:"Assessment", raised:"2026-10-20",
+  title:"Shortening the settlement reconciliation timetable",
+  summary:"The modification would bring the Final Reconciliation run forward from fourteen months to eight months after the settlement day, compressing the window in which supplier volumes and imbalance exposure are restated. The assessment report consultation closes on 16 January 2027.",
+  tool:{name:"fetch_modification_detail", args:'{"code": "BSC", "reference": "P478"}',
+        result:"stage: assessment · report consultation closes 2027-01-16 · target implementation Nov 2027"},
+  pred:"urgent", gold:"urgent", conf:0.88,
+  clause:"changes settlement: metered volumes, imbalance exposure, reconciliation timetables",
+  evidence:"bring the Final Reconciliation run forward from fourteen months to eight months",
+  owner:"Settlement & Industry Operations",
+  action:"Model the working-capital effect of an eight-month RF; revisit the reconciliation accrual.",
+  due:"16 Jan 2027", tok:[2412,377,206] },
+
+{ ref:"R0192", code:"REC", body:"RECCo", status:"Approved — implementation", raised:"2026-09-15",
+  title:"Mandatory adoption of the switching data standard v4",
+  summary:"All suppliers must be compliant with version 4 of the switching data standard by 30 June 2027. Parties that are not compliant will be unable to initiate switches after that date.",
+  tool:null,
+  pred:"urgent", gold:"urgent", conf:0.93,
+  clause:"mandatory system or process change with a fixed go-live",
+  evidence:"All suppliers must be compliant with version 4 of the switching data standard by 30 June 2027",
+  owner:"Customer Operations / Data Engineering",
+  action:"Scope the v4 mapping work and book a delivery slot against the June go-live.",
+  due:"30 Jun 2027", tok:[2412,318,191] },
+
+{ ref:"MP241", code:"SEC", body:"SECAS", status:"Refinement", raised:"2026-11-28",
+  title:"DCC release R5.1 — content and scope",
+  summary:"The proposal sets the content of the R5.1 DCC release, which is currently targeted for the November 2028 release window. No supplier system change is required before the detailed design is published.",
+  tool:null,
+  pred:"later", gold:"later", conf:0.79,
+  clause:"implementation expected more than twelve months out",
+  evidence:"targeted for the November 2028 release window",
+  owner:"Metering & Smart",
+  action:"Watch. Re-triage when the detailed design is published.",
+  due:"review 1 Sep 2027", tok:[2412,332,183] },
+
+{ ref:"CFI/2026/09", code:"Ofgem", body:"Ofgem", status:"Call for input", raised:"2026-11-19",
+  title:"Call for input: locational signals in transmission charging",
+  summary:"Ofgem is seeking views on whether a locational element should be introduced into demand transmission charging. No changes are proposed at this stage, and any reform would follow a separate statutory consultation.",
+  tool:null,
+  pred:"later", gold:"later", conf:0.81,
+  clause:"a consultation on a direction of travel rather than a binding change",
+  evidence:"No changes are proposed at this stage",
+  owner:"Margins — non-commodity forecasting",
+  action:"Register an interest. No modelling until a statutory consultation appears.",
+  due:"review 1 Mar 2027", tok:[2412,336,177] },
+
+{ ref:"UNC0912", code:"UNC", body:"National Gas", status:"Draft modification report", raised:"2026-12-02",
+  title:"Exit capacity booking windows",
+  summary:"This modification amends the booking windows set out in Section B. See the draft modification report for the detail.",
+  tool:{name:"fetch_modification_detail", args:'{"code": "UNC", "reference": "UNC0912"}',
+        result:"no public summary beyond the title · draft modification report not yet published"},
+  pred:"abstain", gold:"later", conf:0.38, second:"later",
+  clause:"the title and summary are too thin to tell what the change does",
+  evidence:"",
+  guard:"Model returned <code>abstain</code> with an empty evidence span and 0.38 confidence — the rubric's own instruction when the published text cannot support a label. Not a failure: it cost a person two minutes, and the alternative was a guess.",
+  owner:"Industry Codes — manual review",
+  action:"Open the draft modification report when published and re-triage.",
+  due:"22 Dec 2026", tok:[2412,286,96] },
+
+{ ref:"CMP437", code:"CUSC", body:"NESO", status:"Workgroup", raised:"2026-10-07",
+  title:"Removing the TNUoS tariff floor for transmission-connected generation",
+  summary:"The modification applies only to transmission-connected generators and would remove the floor on their TNUoS tariff. Demand tariffs are unaffected.",
+  tool:null,
+  pred:"none", gold:"none", conf:0.87,
+  clause:"affects parties the supplier is not — generation-only charging",
+  evidence:"applies only to transmission-connected generators",
+  tok:[2412,309,168] },
+
+{ ref:"DCP445", code:"DCUSA", body:"Northern Powergrid", status:"Change declaration", raised:"2026-11-11",
+  title:"Standardising DNO internal fault reporting codes",
+  summary:"The change standardises the fault reporting codes used between distribution network operators. There is no supplier-facing process or charging impact.",
+  tool:null,
+  pred:"none", gold:"none", conf:0.90,
+  clause:"distribution-network-internal process",
+  evidence:"There is no supplier-facing process or charging impact",
+  tok:[2412,298,161] },
+
+{ ref:"P465", code:"BSC", body:"Elexon", status:"Implemented", raised:"2026-08-04",
+  title:"Consolidation of spent provisions in Section K",
+  summary:"The modification removes provisions that expired in 2019 and renumbers the remaining paragraphs of Section K. No obligation is created, removed or altered.",
+  tool:null,
+  pred:"none", gold:"none", conf:0.92,
+  clause:"housekeeping — consolidation, renumbering, removal of spent provisions",
+  evidence:"No obligation is created, removed or altered",
+  tok:[2412,312,159] },
+
+{ ref:"CMP433", code:"CUSC", body:"NESO", status:"Rejected by the Authority", raised:"2026-05-12",
+  title:"Recovering BSUoS from generation as well as demand",
+  summary:"The modification would have reintroduced a generation share of BSUoS, reducing the demand-side recovery that suppliers pay. The Authority has rejected the modification and it will not be implemented.",
+  tool:{name:"fetch_modification_detail", args:'{"code": "CUSC", "reference": "CMP433"}',
+        result:"stage: closed · Authority decision 2026-11-30 · rejected"},
+  pred:"none", gold:"none", conf:0.95,
+  clause:"rejected, withdrawn or sent back — status overrides topic",
+  evidence:"The Authority has rejected the modification",
+  guard:"The subject matter fires the pass-through-cost rule, and a keyword model closes on BSUoS and escalates. The ordering rule in the prompt is what keeps this at <code>none</code>.",
+  tok:[2412,355,188] },
+
+{ ref:"DCP451", code:"DCUSA", body:"Electricity North West", status:"Change declaration", raised:"2026-12-01",
+  title:"Correction of a typographical error in Schedule 18",
+  summary:"The change corrects a cross-reference in Schedule 18 that points to a paragraph deleted in 2021. No substantive change is made.",
+  tool:null,
+  pred:"none", gold:"none", conf:0.94,
+  clause:"housekeeping — typographical correction",
+  evidence:"No substantive change is made",
+  tok:[2412,281,147] },
+
+{ ref:"P481", code:"BSC", body:"Elexon", status:"Raised", raised:"2026-12-09",
+  title:"Amendments to Section X Annex X-2",
+  summary:"The modification makes amendments to Annex X-2. Further detail will be published with the initial written assessment.",
+  tool:null,
+  pred:"abstain", gold:"none", conf:0.66, second:"none",
+  returned:"none",
+  clause:"evidence span not found verbatim in source",
+  evidence:"makes minor drafting amendments to Annex X-2",
+  guard:"The model answered <code>none</code> and quoted <em>“makes minor drafting amendments to Annex X-2”</em>. The source says <em>“makes amendments to Annex X-2”</em> — <strong>minor drafting</strong> is the model's own characterisation, not the register's. The span fails the verbatim check, so the label is discarded and the item abstains. It was probably right; it was not traceable, and traceability is the thing being bought.",
+  owner:"Industry Codes — manual review",
+  action:"Confirm scope against the initial written assessment.",
+  due:"22 Dec 2026", tok:[2412,274,174] },
+
+{ ref:"UNC0908", code:"UNC", body:"National Gas", status:"Modification panel", raised:"2026-11-25",
+  title:"Revising the within-day nomination window",
+  summary:"The modification shortens the within-day nomination window for gas shippers, which changes the point at which imbalance exposure crystallises for the nominating party. Transporter charges are unchanged.",
+  tool:{name:"fetch_modification_detail", args:'{"code": "UNC", "reference": "UNC0908"}',
+        result:"stage: modification panel · panel decision due 2027-02-19"},
+  pred:"urgent", gold:"none", conf:0.57, second:"none",
+  clause:"changes settlement: imbalance exposure",
+  evidence:"changes the point at which imbalance exposure crystallises",
+  guard:"A false escalation, and an instructive one. The exposure sits with the shipper, and this supplier does not ship gas directly — a fact the rubric does not encode. At 0.57 with <code>none</code> as the second choice, the tie-break rule sends it upward on purpose. Cost: ten minutes of someone's morning. The opposite error costs a missed deadline.",
+  owner:"Industry Codes — review",
+  action:"Confirm with the shipper that the exposure does not pass through the supply agreement.",
+  due:"19 Feb 2027", tok:[2412,341,221] },
+
+{ ref:"P459", code:"BSC", body:"Elexon", status:"Implemented", raised:"2026-02-17",
+  title:"Alignment of the SVA and CVA metering registers",
+  summary:"The modification was implemented on 2 November 2026. No residual supplier action remains.",
+  tool:null,
+  pred:"none", gold:"none", conf:0.91,
+  clause:"already implemented with no residual action",
+  evidence:"No residual supplier action remains",
+  tok:[2412,263,141] }
+];
+
+var ORDER = {urgent:0, later:1, abstain:2, none:3};
+var cons = document.getElementById('console');
+var cards = document.getElementById('cards');
+var chips = document.getElementById('chips');
+var hint  = document.getElementById('hint');
+var btn   = document.getElementById('run-btn');
+var stat  = document.getElementById('runstat');
+var stages= [].slice.call(document.querySelectorAll('.stage'));
+var filter = 'all', done = false, running = false;
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function log(html, cls){
+  var line = document.createElement('div');
+  if(cls) line.className = cls;
+  line.innerHTML = html;
+  cons.appendChild(line);
+  cons.scrollTop = cons.scrollHeight;
+}
+
+var CLS = {urgent:'u', later:'l', none:'n', abstain:'x'};
+
+/* ---- the run ---------------------------------------------------- */
+
+function run(instant){
+  if(running) return;
+  running = true; done = false;
+  btn.disabled = true;
+  cons.innerHTML = '';
+  cards.innerHTML = '';
+  chips.hidden = true; hint.hidden = true;
+  stages.forEach(function(s){ s.className = 'stage'; });
+
+  var steps = [];
+  steps.push(function(){
+    stages[0].className = 'stage on';
+    log('<span class="t">$ python -m Regs_Triage.src.sweep --since 2026-12-11</span>');
+    log('<span class="a">watcher</span>   six registers polled · <b>15</b> items new or changed since 11 Dec');
+  });
+  steps.push(function(){
+    stages[0].className = 'stage done';
+    stages[1].className = 'stage on';
+    log('<span class="a">extractor</span> 15 × 8 published fields → Record · internal fields: none');
+  });
+  steps.push(function(){
+    stages[1].className = 'stage done';
+    stages[2].className = 'stage on';
+    log('<span class="a">classifier</span> claude-opus-5 · rubric.md cached (2,412 tok) · effort=high');
+  });
+
+  ITEMS.forEach(function(it, i){
+    steps.push(function(){
+      if(i === 1){ stages[3].className = 'stage on'; }
+      if(i === 3){ stages[4].className = 'stage on'; }
+      var pad = (it.ref + '            ').slice(0, 12);
+      var shown = it.returned || it.pred;
+      var line = '<span class="t">' + esc(pad) + '</span> → <span class="' + CLS[shown] + '">'
+               + shown + '</span> <span class="t">' + it.conf.toFixed(2) + '</span>';
+      if(it.returned && it.returned !== it.pred){
+        line += '  <span class="g">guard: span not verbatim → </span><span class="x">abstain</span>';
+      } else if(it.pred === 'urgent' && it.second === 'none'){
+        line += '  <span class="g">tie broken upward</span>';
+      }
+      log(line);
+      addCard(it);
+    });
+  });
+
+  steps.push(function(){
+    stages.forEach(function(s){ s.className = 'stage done'; });
+    log('<span class="a">router</span>    5 urgent · 2 later · 6 none · 2 to a person');
+    log('<span class="t">15 items · 40,967 tok in (36,180 cached) · 2,654 out · $0.11 · 38s</span>');
+    done = true; running = false;
+    btn.disabled = false; btn.textContent = 'Run it again';
+    stat.textContent = '15 items triaged · 2 escalated to a person';
+    chips.hidden = false; hint.hidden = false;
+    drawChips(); redraw();
+  });
+
+  if(instant){
+    steps.forEach(function(f){ f(); });
+  } else {
+    var i = 0;
+    (function tick(){
+      if(i >= steps.length) return;
+      steps[i++]();
+      setTimeout(tick, i < 4 ? 420 : 170);
+    })();
+  }
+}
+
+/* ---- results ---------------------------------------------------- */
+
+function counts(){
+  var c = {all:ITEMS.length, urgent:0, later:0, none:0, abstain:0};
+  ITEMS.forEach(function(i){ c[i.pred]++; });
+  return c;
+}
+
+function drawChips(){
+  var c = counts();
+  var defs = [['all','everything'],['urgent','urgent'],['later','later'],
+              ['abstain','a person'],['none','closed']];
+  chips.innerHTML = defs.map(function(d){
+    return '<button class="chip' + (filter === d[0] ? ' sel' : '') + '" data-f="' + d[0] + '">'
+         + d[1] + ' <i>' + c[d[0]] + '</i></button>';
+  }).join('');
+  [].forEach.call(chips.children, function(b){
+    b.onclick = function(){ filter = b.getAttribute('data-f'); drawChips(); redraw(); };
+  });
+}
+
+function redraw(){
+  cards.innerHTML = '';
+  ITEMS.slice().sort(function(a,b){ return ORDER[a.pred] - ORDER[b.pred]; })
+       .forEach(function(it){
+    if(filter === 'all' || it.pred === filter) addCard(it);
+  });
+}
+
+function highlight(summary, span){
+  if(!span) return esc(summary);
+  var at = summary.indexOf(span);
+  if(at < 0) return esc(summary);
+  return esc(summary.slice(0, at)) + '<mark>' + esc(span) + '</mark>'
+       + esc(summary.slice(at + span.length));
+}
+
+function addCard(it){
+  var el = document.createElement('div');
+  el.className = 'card ' + it.pred;
+  el.innerHTML =
+    '<div class="card-top">' +
+      '<span class="card-ref">' + esc(it.code) + ' · ' + esc(it.ref) + ' · ' + esc(it.status) + '</span>' +
+      '<span class="lab ' + it.pred + '">' + it.pred + '</span>' +
+    '</div>' +
+    '<div class="card-title">' + esc(it.title) + '</div>' +
+    '<div class="card-why"><b>' + esc(it.clause) + '</b></div>';
+
+  var open = false;
+  el.onclick = function(){
+    open = !open;
+    el.classList.toggle('open', open);
+    var d = el.querySelector('.detail');
+    if(d) d.remove();
+    if(open) el.insertAdjacentHTML('beforeend', detail(it));
+  };
+  cards.appendChild(el);
+}
+
+function detail(it){
+  var h = '<div class="detail">';
+
+  h += '<h4>what the model was given</h4>'
+     + '<div class="src">' + highlight(it.summary, it.evidence) + '</div>';
+
+  if(it.tool){
+    h += '<h4>tool call</h4><pre class="json">'
+       + '<span class="k">tool_use</span>    ' + esc(it.tool.name) + '(' + esc(it.tool.args) + ')\n'
+       + '<span class="k">tool_result</span> ' + esc(it.tool.result) + '</pre>';
+  }
+
+  h += '<h4>structured answer</h4><pre class="json">{\n'
+     + '  <span class="k">"label"</span>: <span class="v">"' + (it.returned || it.pred) + '"</span>,\n'
+     + '  <span class="k">"clause"</span>: <span class="s">"' + esc(it.clause) + '"</span>,\n'
+     + '  <span class="k">"evidence"</span>: <span class="s">"' + esc(it.evidence) + '"</span>,\n'
+     + '  <span class="k">"confidence"</span>: ' + it.conf.toFixed(2) + ',\n'
+     + '  <span class="k">"second_choice"</span>: ' + (it.second ? '<span class="s">"' + it.second + '"</span>' : 'null') + '\n'
+     + '}</pre>';
+
+  if(it.guard){
+    h += '<h4>guard</h4><div class="guard">' + it.guard + '</div>';
+  }
+
+  if(it.owner){
+    h += '<h4>routed to</h4><dl class="route">'
+       + '<dt>owner</dt><dd>' + esc(it.owner) + '</dd>'
+       + '<dt>action</dt><dd>' + esc(it.action) + '</dd>'
+       + '<dt>by</dt><dd>' + esc(it.due) + '</dd></dl>';
+  }
+
+  var reviewed = it.gold === it.pred
+    ? 'reviewer agreed'
+    : 'reviewer said <b>' + it.gold + '</b>';
+  h += '<h4>usage</h4><div class="usage">'
+     + it.tok[0].toLocaleString() + ' cached + ' + it.tok[1] + ' in · ' + it.tok[2] + ' out · $'
+     + (((it.tok[0]*0.5 + it.tok[1]*5 + it.tok[2]*25)/1e6).toFixed(4))
+     + ' · ' + reviewed + '</div>';
+
+  return h + '</div>';
+}
+
+window.run = run;
+})();
+</script>
+
+</body>
+</html>

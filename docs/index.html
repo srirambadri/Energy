@@ -363,6 +363,22 @@
 
       <div class="item">
         <div class="item-header">
+          <span class="item-title">Regulatory Triage Agent &mdash; LLM Classifier for Code Mods</span>
+          <span class="item-date">Personal</span>
+        </div>
+        <p>
+          Six industry bodies publish modifications and consultations against the GB energy codes, and almost none of it matters to any given supplier &mdash; but the handful that moves a pass-through cost or a cap allowance has a deadline attached. An agent that reads the registers against a written rubric and sorts them, built as a classifier rather than a chatbot: Claude Opus 5 behind a Pydantic schema, a cached rubric prefix, a check that every answer quotes the source verbatim, and a fourth label meaning <em>a human should look at this</em>.
+        </p>
+        <div class="links-line">
+          <a href="regs/">See a run &rarr;</a>
+          <span class="sep">&middot;</span>
+          <span style="color: var(--muted); font-size: 0.88rem;">open any item for the prompt, the tool call, the structured answer and what the guardrails did with it</span>
+        </div>
+        <div class="stack-line">Python &middot; Anthropic SDK &middot; Claude Opus 5 &middot; Structured Outputs &middot; Prompt Caching &middot; Tool Use &middot; Batches API &middot; Evals &middot; scikit-learn</div>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
           <span class="item-title">V2X Value Analysis &mdash; EV Dispatch Optimiser</span>
           <span class="item-date">OVO Energy (Value)</span>
         </div>

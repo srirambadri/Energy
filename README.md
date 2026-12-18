@@ -1,3 +1,6 @@
+# Regulatory Triage Agent
+- An LLM classifier that reads the GB code-modification registers against a written rubric and sorts them for a supplier's price cap team — structured outputs, a verbatim-evidence guard, an abstain label, and an eval against TF-IDF and majority-class baselines. [Live demo](https://srirambadri.github.io/Energy/regs/)
+
 # Energy Consumption Forecasting
 - Developed load forecasting pipelines incorporating weather data, calendar features, and ML/DL models such as XGBoost, LightGBM and LSTM, enabling high-resolution demand predictions
 
