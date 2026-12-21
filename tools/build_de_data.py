@@ -133,7 +133,8 @@ def main() -> None:
     print(f"wrote {TARGET.relative_to(ROOT)}  ({size_kb:.0f} KB)")
     for key in ("from", "to", "hours", "negative_hours", "negative_days",
                 "min_price", "min_price_at", "max_price", "max_price_at",
-                "share_when_negative", "share_otherwise", "max_share", "mean_unserved_gw"):
+                "share_when_negative", "share_otherwise", "max_share",
+                "mean_unaccounted_gw", "fossil_when_negative_gw"):
         print(f"  {key:22s} {stats[key]}")
 
 
