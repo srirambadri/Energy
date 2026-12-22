@@ -496,24 +496,30 @@
       </div>
 
       <p>
-        I work at the intersection of applied data science, forecasting, and energy markets. Right now I'm a Senior Analyst at <a href="https://www.ovoenergy.com/" target="_blank" rel="noopener">OVO Energy</a>, where I build predictive models, automated data pipelines, and commercial analytics across GB energy retail, trading, and flexibility.
+        I&rsquo;m a Senior Analyst at <a href="https://www.ovoenergy.com/" target="_blank" rel="noopener">OVO Energy</a>, forecasting the non-commodity costs that end up inside the GB price cap &mdash; the CfD Levy, the Capacity Market, BSUoS. Everything I do is some version of the same problem: a number that someone has to commit to months before anyone knows what it should be.
       </p>
 
       <p>
-        In OVO's Margins Team, I own time-series forecasting models for key GB Price Cap components (CfD Levy, Capacity Market, BSUoS)—consistently outperforming industry benchmarks like Cornwall Insight across three consecutive periods—and partner with trading teams on wholesale and non-commodity hedging. Before moving into Margins, I worked in OVO's Value Team analysing customer and asset behaviour in BigQuery and Looker, building MILP optimisation models for <a href="v2x/">V2X</a> and Heat-pump+ propositions, and wiring up automated DSO bidding pipelines via the Piclo API.
+        I got here the long way round. An electronics degree in Chennai, then a masters in mechatronics in Aachen, then eight years in Germany &mdash; RWTH, Fraunhofer, PEM, the Solar Institut J&uuml;lich &mdash; where I started out doing computer vision for assembly robots and ended up modelling energy systems. I moved to the UK in 2025. The <a href="#cv" onclick="showTab('cv')">timeline</a> has the shape of it.
       </p>
 
       <p>
-        Before moving to the UK, I spent several years in Germany working on energy data science and robotics. At FH Aachen and the Solar Institute J&uuml;lich, I built continuous demand forecasting and anomaly detection pipelines on European power market data (SMARD, ENTSO-E) using Python, scikit-learn, PyTorch, TimescaleDB, Tableau, Databricks, and AWS, and led a nationally funded building decarbonisation programme. Earlier, I worked at PEM Motion, RWTH Aachen, and Fraunhofer on computer vision and autonomous navigation for EV assembly stations and mobile robots.
+        I work in English and German, and grew up in Tamil. The German still gets more use than I expected in an industry where half the interesting market data is published in Germany.
       </p>
 
       <p>
-        Day to day, I work in Python, SQL, Git, and cloud data platforms (Databricks, AWS, GCP), and use modern LLM and AI-assisted development tooling (Claude, Copilot, RAG workflows) to speed up analysis and prototyping. I'm fluent in English and German, hold an M.Sc. in Mechatronics from Aachen University of Applied Sciences, and am an AWS Certified Machine Learning Engineer &ndash; Associate.
+        The things on this site are the ones I built for myself, outside work, mostly because I wanted to see whether they&rsquo;d hold up. A MILP that prices a bidirectional EV, a year of German negative prices picked apart hour by hour, an LLM that reads the code-modification registers so I don&rsquo;t have to. They run in your browser rather than sitting in a slide deck &mdash; the <a href="#projects" onclick="showTab('projects')">projects page</a> has all three.
       </p>
 
+      <!-- HOBBIES: lifted from the icons on your interview pager, but unconfirmed, so left out.
+           Inferred: football, violin, guitar, swimming, tennis, cycling, cooking, reading, travel,
+           and a microphone I could not read (singing? podcasts? public speaking?).
+           Confirm which are real and I will add a line here. -->
+
       <p>
-        If you're working on applied data science, forecasting, or energy retail and flexibility platforms, feel free to <a href="mailto:sb.sij19@gmail.com">get in touch</a>.
+        If you&rsquo;re working on forecasting, energy retail, or flexibility, <a href="mailto:sb.sij19@gmail.com">say hello</a>.
       </p>
+
     </section>
 
     <!-- ================= PROJECTS ================= -->
@@ -880,6 +886,10 @@
       } catch (e) {}
       const h = location.hash.replace('#', '');
       if (h === 'projects' || h === 'cv') showTab(h);
+      window.addEventListener('hashchange', function () {
+        const t = location.hash.replace('#', '');
+        if (t === 'projects' || t === 'cv' || t === 'about') showTab(t);
+      });
     })();
   </script>
 
