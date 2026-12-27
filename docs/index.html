@@ -461,7 +461,13 @@
       .tl-current .tl-bar, .tl-current .tl-dot { fill: #047857; }
       .tl-detail { background: transparent; border-color: #9ca3af; }
     }
-  </style>
+  
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center}
+.theme-toggle svg{display:block}
+.theme-toggle .icon-sun{display:none}
+[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+[data-theme="dark"] .theme-toggle .icon-sun{display:block}
+</style>
 </head>
 <body>
 
@@ -472,7 +478,7 @@
         <button id="nav-about" class="active" onclick="showTab('about')">Intro</button>
         <button id="nav-projects" onclick="showTab('projects')">Demos</button>
         <button id="nav-cv" onclick="showTab('cv')">Profile</button>
-        <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()" title="Toggle light/dark mode">dark</button>
+        <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()" title="Switch to dark mode" aria-label="Switch to dark mode"><svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
       </nav>
     </div>
   </header>
@@ -785,11 +791,11 @@
       const btn = document.getElementById('theme-btn');
       if (root.getAttribute('data-theme') === 'dark') {
         root.removeAttribute('data-theme');
-        btn.textContent = 'dark';
+        btn.title='Switch to dark mode'; btn.setAttribute('aria-label','Switch to dark mode');
         try { localStorage.setItem('theme', 'light'); } catch (e) {}
       } else {
         root.setAttribute('data-theme', 'dark');
-        btn.textContent = 'light';
+        btn.title='Switch to light mode'; btn.setAttribute('aria-label','Switch to light mode');
         try { localStorage.setItem('theme', 'dark'); } catch (e) {}
       }
     }
@@ -881,7 +887,8 @@
       try {
         if (localStorage.getItem('theme') === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
-          document.getElementById('theme-btn').textContent = 'light';
+          var tb = document.getElementById('theme-btn');
+          tb.title = 'Switch to light mode'; tb.setAttribute('aria-label', 'Switch to light mode');
         }
       } catch (e) {}
       const h = location.hash.replace('#', '');
