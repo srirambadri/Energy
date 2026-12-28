@@ -152,8 +152,9 @@ footer{margin-top:56px;padding:24px 0 40px;border-top:1px solid var(--border);fo
     <p>I had a year of hourly ENTSO-E data sitting in a forecasting project — day-ahead prices,
       generation by technology, load — so I went looking for how often that actually happens, and
       what the grid looks like when it does. The short version: 490 hours across 97 days, almost
-      all of them around midday, and almost all of them when wind and solar together were covering
-      more than 90% of German demand.</p>
+      all of them around midday (95% fell between 09:00 and 17:00), and almost all of them when
+      wind and solar together were covering more than 80% of German demand (98% of them; 83% were
+      above 90%).</p>
   </div>
 
   <div class="tiles" id="tiles">
@@ -220,6 +221,13 @@ footer{margin-top:56px;padding:24px 0 40px;border-top:1px solid var(--border);fo
     <p>Negative prices are not really about how much wind and solar there is. They are about how
       much there is <em>relative to demand</em>. Bucket every hour of the year by what share of
       load wind and solar covered, and the collapse is sharp rather than gradual.</p>
+
+    <p>It is worth being precise about where that happens, because 80% is often quoted as the
+      threshold and it is not quite one. Below 80% share, negative hours are rare &mdash; under 3%
+      of hours in the 75&ndash;80% bucket. Above 80% the median price falls steeply, to about
+      &euro;12/MWh, but still only 9% of those hours price below zero. Negative prices become the
+      majority case only above roughly 90% share, and above 100% they are close to universal: 95%
+      of hours. So 80% is where the price starts giving way, not where it goes negative.</p>
   </div>
 
   <div class="grid2">
