@@ -413,6 +413,98 @@
       text-decoration: none;
     }
 
+    /* Opening paragraph on the Profile page */
+    .lede {
+      font-size: 1.05rem;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    /* Group headings inside a list of items */
+    .group-heading {
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 42px 0 18px 0;
+    }
+
+    .group-heading:first-of-type {
+      margin-top: 30px;
+    }
+
+    /* no double rule where an item meets the next group heading */
+    .item:has(+ .group-heading) {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    /* Two teams under one employer */
+    .role-split + .role-split {
+      margin-top: 14px;
+    }
+
+    .role-sub-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .role-split ul {
+      margin-top: 4px;
+    }
+
+    /* Education, certifications, publications — secondary to Experience */
+    .support {
+      margin-top: 10px;
+    }
+
+    .support h2 {
+      font-size: 1.05rem;
+      margin-top: 30px;
+    }
+
+    .support .item {
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+    }
+
+    .meta-entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+    }
+
+    .meta-entry + .meta-entry {
+      margin-top: 12px;
+    }
+
+    .meta-title {
+      display: block;
+      font-weight: 600;
+      font-size: 0.97rem;
+    }
+
+    .meta-org {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .pub-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.95rem;
+    }
+
+    .pub-list li {
+      margin-bottom: 6px;
+    }
+
     .section-view {
       display: none;
     }
@@ -442,6 +534,34 @@
       header {
         margin-bottom: 28px;
       }
+      .container {
+        padding: 0 18px;
+      }
+      h1 {
+        font-size: 1.8rem;
+      }
+      nav {
+        gap: 15px;
+      }
+      nav button {
+        font-size: 0.9rem;
+      }
+      /* dates drop under the title rather than squeezing beside it */
+      .item-header,
+      .meta-entry {
+        flex-direction: column;
+        gap: 2px;
+      }
+      .item ul,
+      .pub-list {
+        padding-left: 16px;
+      }
+      .cv-download {
+        margin-top: 12px;
+      }
+      .timeline {
+        min-width: 560px;
+      }
     }
 
     @media print {
@@ -453,6 +573,8 @@
       .chip { background: transparent; border-color: #9ca3af; color: #000; font-size: 9.5pt; }
       .chip.key { border-color: #047857; color: #047857; }
       .skill-group { break-inside: avoid; }
+      .item, .meta-entry { break-inside: avoid; }
+      .lede { font-size: 11pt; }
       .skills-grid { gap: 12px; }
       .timeline-wrap { overflow: visible; }
       .timeline { min-width: 0; }
@@ -473,7 +595,7 @@
 
   <header>
     <div class="container nav-inner">
-      <a class="site-title" onclick="showTab('about')">Sriram Badri</a>
+      <a class="site-title" href="#about" onclick="showTab('about'); return false;">Sriram Badri</a>
       <nav>
         <button id="nav-about" class="active" onclick="showTab('about')">Intro</button>
         <button id="nav-projects" onclick="showTab('projects')">Demos</button>
@@ -502,19 +624,23 @@
       </div>
 
       <p>
-        I&rsquo;m a Senior Analyst at <a href="https://www.ovoenergy.com/" target="_blank" rel="noopener">OVO Energy</a>, forecasting the non-commodity costs that end up inside the GB price cap &mdash; the CfD Levy, the Capacity Market, BSUoS. Everything I do is some version of the same problem: a number that someone has to commit to months before anyone knows what it should be.
+        Almost everything I work on comes down to the same awkward problem: someone has to commit to a number long before anyone can know what it should be. A cost set months ahead of the year it lands in. A battery dispatched against tomorrow&rsquo;s prices. A forecast that has to survive a system changing underneath it, and a set of real-world constraints that don&rsquo;t much care how elegant the model is.
       </p>
 
       <p>
-        I got here the long way round. An electronics degree in Chennai, then a masters in mechatronics in Aachen, then eight years in Germany &mdash; RWTH, Fraunhofer, PEM, the Solar Institut J&uuml;lich &mdash; where I started out doing computer vision for assembly robots and ended up modelling energy systems. I moved to the UK in 2025. The <a href="#cv" onclick="showTab('cv')">timeline</a> has the shape of it.
+        The gap between a model being right and a decision being useful is where I find the work interesting. Incomplete data is the normal case, not the exception, and most of the craft is deciding what to do anyway.
       </p>
 
       <p>
-        I work in English and German, and grew up in Tamil. The German still gets more use than I expected in an industry where half the interesting market data is published in Germany.
+        The themes I keep circling back to: electricity markets and how prices actually form, forecasting, flexibility, and the slowly shifting relationship between consumers and the grid &mdash; cars, heat pumps and batteries that used to be loads and are becoming something closer to participants.
       </p>
 
       <p>
-        The things on this site are the ones I built for myself, outside work, mostly because I wanted to see whether they&rsquo;d hold up. A MILP that prices a bidirectional EV, a year of German negative prices picked apart hour by hour, an LLM that reads the code-modification registers so I don&rsquo;t have to. They run in your browser rather than sitting in a slide deck &mdash; the <a href="#projects" onclick="showTab('projects')">demos</a> have all three.
+        This site is half professional exploration, half curiosity. A MILP that prices a bidirectional EV hour by hour, a year of German negative prices picked apart (490 hours below zero, almost all of it midday solar), and an LLM that reads the industry code-modification registers so I don&rsquo;t have to. They run in your browser rather than sitting in a slide deck, so you can change the tariff, the battery or the driver and watch where the model bends &mdash; usually more honest than a headline number. The <a href="#projects" onclick="showTab('projects')">demos</a> have all three.
+      </p>
+
+      <p>
+        Chennai, then Aachen, now Birmingham. I work in English and German and grew up in Tamil; the German gets more use than I expected in an industry where half the interesting market data is published in Germany. The <a href="#cv" onclick="showTab('cv')">profile</a> has the dates and the detail.
       </p>
 
       <!-- HOBBIES: lifted from the icons on your interview pager, but unconfirmed, so left out.
@@ -523,15 +649,17 @@
            Confirm which are real and I will add a line here. -->
 
       <p>
-        If you&rsquo;re working on forecasting, energy retail, or flexibility, <a href="mailto:sb.sij19@gmail.com">say hello</a>.
+        If you&rsquo;re working on forecasting, energy retail or flexibility, <a href="mailto:sb.sij19@gmail.com">say hello</a>.
       </p>
 
     </section>
 
     <!-- ================= PROJECTS ================= -->
     <section id="view-projects" class="section-view">
-      <h1>Projects &amp; Selected Work</h1>
-      <p class="subtitle">A few things I've built across forecasting, energy retail analytics, and robotics.</p>
+      <h1>Projects &amp; Demos</h1>
+      <p class="subtitle">Things I&rsquo;ve built across forecasting, optimisation and energy retail analytics. The first three run in your browser.</p>
+
+      <h2 class="group-heading">Interactive demos</h2>
 
       <div class="item">
         <div class="item-header">
@@ -580,6 +708,8 @@
         </div>
         <div class="stack-line">Python &middot; pandas &middot; ENTSO-E &middot; Time-Series Analysis &middot; SVG Dataviz</div>
       </div>
+
+      <h2 class="group-heading">Selected work &amp; code</h2>
 
       <div class="item">
         <div class="item-header">
@@ -660,13 +790,17 @@
     <section id="view-cv" class="section-view">
       <div class="item-header" style="margin-bottom: 24px;">
         <div>
-          <h1 style="margin-bottom: 4px;">CV</h1>
-          <p class="subtitle" style="margin-bottom: 0;">Sriram Badri &middot; Birmingham, UK &middot; sb.sij19@gmail.com</p>
+          <h1 style="margin-bottom: 4px;">Profile</h1>
+          <p class="subtitle" style="margin-bottom: 0;">Sriram Badri &middot; Birmingham, UK &middot; <a href="mailto:sb.sij19@gmail.com">sb.sij19@gmail.com</a></p>
         </div>
         <a class="cv-download no-print" href="Sriram_Badri_CV.pdf" download>
           Download CV &darr;
         </a>
       </div>
+
+      <p class="lede">
+        My work sits at the intersection of applied data science, energy markets and engineering. I&rsquo;ve worked on forecasting, optimisation and data engineering problems across energy systems &mdash; from building-level demand modelling and EV charging to electricity market analytics and energy retail &mdash; in research institutes, a technology company and the UK energy retail sector. Most of it has involved taking an analytical model closer to something usable: automated workflows, data pipelines and interactive tools.
+      </p>
 
       <h2>The path so far</h2>
       <div class="item">
@@ -707,7 +841,81 @@
           </svg>
         </div>
         <div class="tl-detail" id="tl-detail" aria-live="polite"></div>
-        <p class="tl-hint no-print">Hover or tab through the markers for the detail. Chennai to Aachen to Birmingham, if you follow the band underneath.</p>
+        <p class="tl-hint no-print">Hover, tap or tab through the markers for the detail; on a narrow screen the chart scrolls sideways. Chennai to Aachen to Birmingham, if you follow the band underneath.</p>
+      </div>
+
+      <h2>Experience</h2>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">Senior Analyst</span>
+          <span class="item-date">2025 &ndash; present</span>
+        </div>
+        <div class="item-org"><a href="https://www.ovoenergy.com/" target="_blank" rel="noopener">OVO Energy</a> &middot; Bristol / Birmingham, UK</div>
+        <div class="role-split">
+          <div class="role-sub-label">Margins team &mdash; current</div>
+          <ul>
+            <li>Forecast the non-commodity components of the GB Price Cap &mdash; CfD Levy, Capacity Market and BSUoS &mdash; and the cost modelling that sits behind them.</li>
+            <li>Support trading and commercial decisions with hedging analysis, and automate a forecast that used to be assembled by hand.</li>
+          </ul>
+        </div>
+        <div class="role-split">
+          <div class="role-sub-label">Value team &mdash; previously</div>
+          <ul>
+            <li>Customer and asset behaviour analytics in BigQuery and Looker, informing retail pricing and the Heat-pump+ proposition.</li>
+            <li>MILP valuation of bidirectional EVs for flexibility propositions, separating smart charging from V2H and V2G &mdash; <a href="v2x/">run the optimiser &rarr;</a></li>
+            <li>Peak-load strategies for the Scottish Highlands, and automated Piclo telemetry and DSO bidding workflows.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">Senior NetZero Associate</span>
+          <span class="item-date">2023 &ndash; 2025</span>
+        </div>
+        <div class="item-org">ISBE, FH Aachen &middot; Aachen, Germany</div>
+        <ul>
+          <li>Built continuous energy demand forecasting over SMARD and ENTSO-E market feeds joined to ERA5 weather data, served from TimescaleDB.</li>
+          <li>Ran real-time anomaly detection on Databricks and AWS, catching sensor data going bad before it reached the models.</li>
+        </ul>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">Lead Data Scientist</span>
+          <span class="item-date">2021 &ndash; 2023</span>
+        </div>
+        <div class="item-org">Solar Institut J&uuml;lich &middot; J&uuml;lich, Germany</div>
+        <ul>
+          <li>Led the analytical workstreams on BIMScanModeler, a nationally funded building-decarbonisation programme that secured follow-on government funding.</li>
+          <li>Built the smart EV charging controller behind PV-eCarPort, integrating rooftop PV, battery storage and short-term demand forecasting.</li>
+          <li>Coordinated technical delivery and reporting across the project partners.</li>
+        </ul>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">AI &amp; Software Development Engineer</span>
+          <span class="item-date">2017 &ndash; 2021</span>
+        </div>
+        <div class="item-org">PEM Motion GmbH &middot; Aachen, Germany</div>
+        <ul>
+          <li>Applied machine learning and computer vision to semi-autonomous EV assembly stations.</li>
+          <li>C++ and Python engineering for manufacturing automation, with the validation and code quality that production lines demand.</li>
+        </ul>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">Research Assistant</span>
+          <span class="item-date">2014 &ndash; 2017</span>
+        </div>
+        <div class="item-org">RWTH Aachen &amp; Fraunhofer &middot; Aachen, Germany</div>
+        <ul>
+          <li>Optimisation models for EV charging hub siting and infrastructure planning.</li>
+          <li>An autonomous delivery robot for assembly lines (A4BLUE), using computer vision and sensor fusion.</li>
+        </ul>
       </div>
 
       <h2>Technical Skills</h2>
@@ -715,56 +923,93 @@
         <div class="skills-grid">
 
           <div class="skill-group">
-            <div class="skill-group-label">Languages &amp; Querying</div>
+            <div class="skill-group-label">Programming &amp; data</div>
             <div class="chips">
-              <span class="chip key">Python</span><span class="chip">Pandas</span><span class="chip">NumPy</span><span class="chip">SciPy</span><span class="chip key">SQL</span><span class="chip">C++</span>
+              <span class="chip key">Python</span><span class="chip key">SQL</span><span class="chip">pandas</span><span class="chip">NumPy</span><span class="chip">SciPy</span><span class="chip">C++</span><span class="chip">PostgreSQL</span><span class="chip">TimescaleDB</span>
             </div>
           </div>
 
           <div class="skill-group">
-            <div class="skill-group-label">Data Science &amp; Machine Learning</div>
+            <div class="skill-group-label">Data science &amp; modelling</div>
             <div class="chips">
               <span class="chip key">Time-Series Forecasting</span><span class="chip key">MILP Optimisation</span><span class="chip">Anomaly Detection</span><span class="chip">Statistical Modelling</span><span class="chip">Regression</span><span class="chip">Classification</span><span class="chip">Clustering</span><span class="chip">Model Validation &amp; Monitoring</span><span class="chip">scikit-learn</span><span class="chip">PyTorch</span><span class="chip">TensorFlow</span><span class="chip">XGBoost</span><span class="chip">LightGBM</span><span class="chip">DARTS</span><span class="chip">Nixtla</span>
             </div>
           </div>
 
           <div class="skill-group">
-            <div class="skill-group-label">Cloud &amp; Data Platforms</div>
+            <div class="skill-group-label">Cloud &amp; data engineering</div>
             <div class="chips">
-              <span class="chip key">AWS Certified ML Engineer &ndash; Associate</span><span class="chip">SageMaker</span><span class="chip">Kinesis</span><span class="chip">Lambda</span><span class="chip">S3</span><span class="chip">Databricks</span><span class="chip">GCP BigQuery</span><span class="chip">Dataform</span><span class="chip">TimescaleDB</span><span class="chip">PostgreSQL</span>
+              <span class="chip key">GCP BigQuery</span><span class="chip">Dataform</span><span class="chip">Databricks</span><span class="chip">AWS SageMaker</span><span class="chip">Kinesis</span><span class="chip">Lambda</span><span class="chip">S3</span><span class="chip">Docker</span><span class="chip">Terraform</span><span class="chip">Git</span><span class="chip">CI/CD</span><span class="chip">MLflow</span><span class="chip">API Integrations</span>
             </div>
           </div>
 
           <div class="skill-group">
-            <div class="skill-group-label">MLOps, GenAI &amp; Engineering</div>
+            <div class="skill-group-label">LLMs &amp; applied AI</div>
             <div class="chips">
-              <span class="chip key">LLMs</span><span class="chip">RAG</span><span class="chip">Anthropic SDK</span><span class="chip">LangChain</span><span class="chip">Structured Outputs</span><span class="chip">Evals</span><span class="chip">Git</span><span class="chip">Docker</span><span class="chip">MLflow</span><span class="chip">CI/CD</span><span class="chip">Terraform</span><span class="chip">API Integrations</span>
+              <span class="chip key">LLMs</span><span class="chip">RAG</span><span class="chip">Anthropic SDK</span><span class="chip">LangChain</span><span class="chip">Structured Outputs</span><span class="chip">Evals</span>
             </div>
           </div>
 
           <div class="skill-group">
-            <div class="skill-group-label">BI &amp; Visualisation</div>
+            <div class="skill-group-label">Visualisation</div>
             <div class="chips">
               <span class="chip">Tableau</span><span class="chip">Looker</span><span class="chip">Grafana</span>
             </div>
           </div>
 
           <div class="skill-group">
-            <div class="skill-group-label">Domain Expertise</div>
+            <div class="skill-group-label">Energy domain</div>
             <div class="chips">
-              <span class="chip key">GB &amp; EU Energy Retail</span><span class="chip">Wholesale &amp; Non-Commodity Cost Modelling</span><span class="chip">I&amp;C</span><span class="chip">Customer &amp; Asset Behaviour Analytics</span><span class="chip">Elexon</span><span class="chip">ENTSO-E</span><span class="chip">SMARD</span><span class="chip">Piclo</span>
+              <span class="chip key">GB &amp; EU Energy Retail</span><span class="chip">Wholesale &amp; Non-Commodity Cost Modelling</span><span class="chip">Price Cap Components</span><span class="chip">Flexibility &amp; DSO Markets</span><span class="chip">EV / V2X</span><span class="chip">I&amp;C</span><span class="chip">Customer &amp; Asset Behaviour Analytics</span><span class="chip">Elexon</span><span class="chip">ENTSO-E</span><span class="chip">SMARD</span><span class="chip">Piclo</span>
             </div>
           </div>
 
         </div>
       </div>
 
-      <h2>Also</h2>
-      <div class="item">
-        <ul class="skills-list">
-          <li><strong>Certification:</strong> AWS Certified Machine Learning Engineer &ndash; Associate (2025); Code-Based Electricity Markets, Barcelona School of Economics</li>
-          <li><strong>Published:</strong> <em>DiggiTwin: End-to-end use of digital twins to realise a climate-neutral building stock</em> &middot; <em>Data-driven non-intrusive method of accessing building envelope</em></li>
-        </ul>
+      <div class="support">
+        <h2>Education</h2>
+        <div class="item">
+          <div class="meta-entry">
+            <div>
+              <span class="meta-title">M.Sc. Mechatronics</span>
+              <span class="meta-org">FH Aachen &middot; Aachen, Germany</span>
+            </div>
+            <span class="item-date">2013 &ndash; 2018</span>
+          </div>
+          <div class="meta-entry">
+            <div>
+              <span class="meta-title">B.E. Electronics &amp; Communication</span>
+              <span class="meta-org">Anna University &middot; Chennai, India</span>
+            </div>
+            <span class="item-date">2009 &ndash; 2013</span>
+          </div>
+        </div>
+
+        <h2>Certifications</h2>
+        <div class="item">
+          <div class="meta-entry">
+            <div>
+              <span class="meta-title">AWS Certified Machine Learning Engineer &ndash; Associate</span>
+              <span class="meta-org">Amazon Web Services</span>
+            </div>
+            <span class="item-date">2025</span>
+          </div>
+          <div class="meta-entry">
+            <div>
+              <span class="meta-title">Code-Based Electricity Markets</span>
+              <span class="meta-org">Barcelona School of Economics</span>
+            </div>
+          </div>
+        </div>
+
+        <h2>Selected publications</h2>
+        <div class="item">
+          <ul class="pub-list">
+            <li><em>DiggiTwin: End-to-end use of digital twins to realise a climate-neutral building stock</em></li>
+            <li><em>Data-driven non-intrusive method of accessing building envelope</em></li>
+          </ul>
+        </div>
       </div>
 
     </section>
@@ -880,6 +1125,16 @@
       });
 
       show('ovo');   // land on the current role
+    })();
+
+    // the CV PDF is not in the repo yet — don't show a download that 404s.
+    // drop this block once Sriram_Badri_CV.pdf is committed next to index.html.
+    (function () {
+      const btn = document.querySelector('.cv-download');
+      if (!btn || !/^https?:$/.test(location.protocol)) return;
+      fetch(btn.getAttribute('href'), { method: 'HEAD' })
+        .then(r => { if (!r.ok) btn.style.display = 'none'; })
+        .catch(() => { btn.style.display = 'none'; });
     })();
 
     // restore theme and deep-link to a tab (#projects, #cv)
