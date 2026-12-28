@@ -218,12 +218,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .item-org {
-      font-size: 0.92rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
     .item ul {
       margin: 8px 0 0 0;
       padding-left: 18px;
@@ -247,21 +241,6 @@
     .links-line .sep {
       color: var(--muted);
       padding: 0 8px;
-    }
-
-    .skills-list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .skills-list li {
-      margin-bottom: 8px;
-      font-size: 0.95rem;
-    }
-
-    .skills-list strong {
-      color: var(--text);
     }
 
     /* Skills — grouped chips */
@@ -304,61 +283,145 @@
       font-weight: 500;
     }
 
-    /* Career timeline */
-    .timeline-wrap {
-      overflow-x: auto;
-      margin: 0 -4px 2px -4px;
-      padding: 0 4px;
+    /* Career timeline — positioned chips on a shared year scale */
+    .tl {
+      margin: 2px 0 16px 0;
     }
 
-    .timeline {
-      display: block;
-      width: 100%;
-      min-width: 620px;
-      height: auto;
+    .tl-track + .tl-track {
+      margin-top: 16px;
     }
 
-    .tl-bands rect { fill: var(--surface); }
-
-    .tl-bands text {
-      font-size: 11px;
-      fill: var(--muted);
-      letter-spacing: 0.06em;
-    }
-
-    .tl-axis line { stroke: var(--border); stroke-width: 1; }
-    .tl-axis text { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
-    .tl-rail { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 4; }
-
-    .tl-track-label {
-      font-size: 9.5px;
+    .tl-track-name {
+      font-size: 0.7rem;
       font-weight: 600;
       letter-spacing: 0.1em;
-      fill: var(--muted);
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
     }
 
-    .tl-hit { fill: transparent; cursor: pointer; }
-    .tl-bar { fill: var(--border); transition: fill 0.15s ease; }
-    .tl-dot { fill: var(--muted); transition: fill 0.15s ease, r 0.15s ease; }
-
-    .tl-node { outline: none; }
-
-    .tl-node:hover .tl-bar,
-    .tl-node:focus-visible .tl-bar,
-    .tl-node.on .tl-bar { fill: var(--link); }
-
-    .tl-node:hover .tl-dot,
-    .tl-node:focus-visible .tl-dot,
-    .tl-node.on .tl-dot { fill: var(--link); r: 6; }
-
-    .tl-node:focus-visible .tl-hit {
-      stroke: var(--link);
-      stroke-width: 1.5;
-      rx: 4;
+    .tl-lane {
+      position: relative;
+      height: 28px;
     }
 
-    .tl-current .tl-bar { fill: var(--link); }
-    .tl-current .tl-dot { fill: var(--link); }
+    .tl-item {
+      position: absolute;
+      top: 0;
+      left: var(--l);
+      width: var(--w);
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 11px;
+      font: inherit;
+      font-size: 0.82rem;
+      line-height: 1;
+      text-align: left;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tl-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* the axis carries the years on wide screens; the chip carries them when stacked */
+    .tl-years {
+      display: none;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tl-item:hover,
+    .tl-item:focus-visible {
+      border-color: var(--link);
+      color: var(--link);
+    }
+
+    .tl-item.on {
+      border-color: var(--link);
+      color: var(--link);
+      box-shadow: inset 0 0 0 1px var(--link);
+    }
+
+    .tl-item.is-current {
+      border-color: var(--link);
+      color: var(--link);
+      background: transparent;
+      font-weight: 500;
+    }
+
+    /* Scale: where he was living, then the years */
+    .tl-scale {
+      margin-top: 14px;
+    }
+
+    .tl-geo {
+      position: relative;
+      height: 20px;
+    }
+
+    .tl-geo span {
+      position: absolute;
+      top: 0;
+      left: var(--l);
+      width: var(--w);
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--surface);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .tl-axis {
+      position: relative;
+      height: 20px;
+      margin-top: 5px;
+      border-top: 1px solid var(--border);
+    }
+
+    .tl-axis span {
+      position: absolute;
+      top: 5px;
+      left: var(--l);
+      transform: translateX(-50%);
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tl-axis span::before {
+      content: "";
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      width: 1px;
+      height: 4px;
+      background: var(--border);
+    }
+
+    .tl-axis .at-start { transform: none; }
+    .tl-axis .at-start::before { left: 0; }
+    .tl-axis .at-end { transform: translateX(-100%); }
+    .tl-axis .at-end::before { left: auto; right: 0; }
 
     .tl-detail {
       border: 1px solid var(--border);
@@ -393,6 +456,39 @@
       margin: 8px 0 0 0;
     }
 
+    /* Narrow screens: the same chips reflow into a vertical timeline, no sideways scroll */
+    @media (max-width: 640px) {
+      .tl-lane {
+        height: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .tl-item {
+        position: static;
+        width: auto;
+        height: auto;
+        padding: 9px 13px;
+        border-radius: 8px;
+        white-space: normal;
+      }
+
+      .tl-label {
+        white-space: normal;
+        overflow: visible;
+      }
+
+      .tl-years {
+        display: inline;
+        flex-shrink: 0;
+      }
+
+      .tl-scale {
+        display: none;
+      }
+    }
+
     /* CV download */
     .cv-download {
       display: inline-flex;
@@ -413,11 +509,59 @@
       text-decoration: none;
     }
 
-    /* Opening paragraph on the Profile page */
-    .lede {
+    /* Intro — the copy is the page, so give it a little more air */
+    .intro-lead {
       font-size: 1.05rem;
-      color: var(--text);
-      margin-bottom: 8px;
+      margin-bottom: 22px;
+    }
+
+    /* Project cards: problem / approach */
+    .proj-meta {
+      margin: 14px 0 0 0;
+      font-size: 0.95rem;
+    }
+
+    .proj-meta dt {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .proj-meta dd {
+      margin: 0 0 12px 0;
+    }
+
+    .proj-meta dd:last-child {
+      margin-bottom: 0;
+    }
+
+    .links-note {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    /* A role under an employer heading */
+    .role-sub-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 2px 14px;
+      margin-bottom: 6px;
+    }
+
+    .role-sub-title {
+      font-weight: 600;
+      font-size: 0.97rem;
+    }
+
+    .role-intro {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--muted);
     }
 
     /* Group headings inside a list of items */
@@ -442,18 +586,9 @@
 
     /* Two teams under one employer */
     .role-split + .role-split {
-      margin-top: 14px;
-    }
-
-    .role-sub-label {
-      font-size: 0.82rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-    }
-
-    .role-split ul {
-      margin-top: 4px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--border);
     }
 
     /* Education, certifications, publications — secondary to Experience */
@@ -559,9 +694,6 @@
       .cv-download {
         margin-top: 12px;
       }
-      .timeline {
-        min-width: 560px;
-      }
     }
 
     @media print {
@@ -573,14 +705,11 @@
       .chip { background: transparent; border-color: #9ca3af; color: #000; font-size: 9.5pt; }
       .chip.key { border-color: #047857; color: #047857; }
       .skill-group { break-inside: avoid; }
-      .item, .meta-entry { break-inside: avoid; }
-      .lede { font-size: 11pt; }
+      .item, .meta-entry, .role-split { break-inside: avoid; }
       .skills-grid { gap: 12px; }
-      .timeline-wrap { overflow: visible; }
-      .timeline { min-width: 0; }
-      .tl-bands rect { fill: #f3f4f6; }
-      .tl-bar, .tl-dot { fill: #6b7280; }
-      .tl-current .tl-bar, .tl-current .tl-dot { fill: #047857; }
+      .tl-item { border-color: #9ca3af; color: #000; background: transparent; }
+      .tl-item.is-current { border-color: #047857; color: #047857; }
+      .tl-geo span { background: #f3f4f6; }
       .tl-detail { background: transparent; border-color: #9ca3af; }
     }
   
@@ -609,8 +738,7 @@
 
     <!-- ================= ABOUT ================= -->
     <section id="view-about" class="section-view active clearfix">
-      <h1>Sriram Badri</h1>
-      <p class="subtitle">Applied Data Science, Forecasting &amp; Energy Retail Analytics &middot; Birmingham, UK</p>
+      <h1>Hi, I&rsquo;m Sriram.</h1>
 
       <div class="profile-box">
         <!-- Replace the SB div with <img src="your-photo.jpg" alt="Sriram Badri" /> when ready -->
@@ -623,101 +751,97 @@
         </div>
       </div>
 
-      <p>
-        Almost everything I work on comes down to the same awkward problem: someone has to commit to a number long before anyone can know what it should be. A cost set months ahead of the year it lands in. A battery dispatched against tomorrow&rsquo;s prices. A forecast that has to survive a system changing underneath it, and a set of real-world constraints that don&rsquo;t much care how elegant the model is.
+      <p class="intro-lead">
+        I&rsquo;m a Senior Analyst at <a href="https://www.ovoenergy.com/" target="_blank" rel="noopener">OVO Energy</a>, working across energy forecasting, market analysis and data-driven decision-making.
       </p>
 
-      <p>
-        The gap between a model being right and a decision being useful is where I find the work interesting. Incomplete data is the normal case, not the exception, and most of the craft is deciding what to do anyway.
+      <p class="intro-lead">
+        This website brings together some of the projects I&rsquo;ve worked on, alongside a few independent explorations. They cover topics such as electricity markets, energy flexibility, forecasting and optimisation. Most are interactive, so you can explore the models, adjust assumptions and see the results for yourself.
       </p>
-
-      <p>
-        The themes I keep circling back to: electricity markets and how prices actually form, forecasting, flexibility, and the slowly shifting relationship between consumers and the grid &mdash; cars, heat pumps and batteries that used to be loads and are becoming something closer to participants.
-      </p>
-
-      <p>
-        This site is half professional exploration, half curiosity. A MILP that prices a bidirectional EV hour by hour, a year of German negative prices picked apart (490 hours below zero, almost all of it midday solar), and an LLM that reads the industry code-modification registers so I don&rsquo;t have to. They run in your browser rather than sitting in a slide deck, so you can change the tariff, the battery or the driver and watch where the model bends &mdash; usually more honest than a headline number. The <a href="#projects" onclick="showTab('projects')">demos</a> have all three.
-      </p>
-
-      <p>
-        Chennai, then Aachen, now Birmingham. I work in English and German and grew up in Tamil; the German gets more use than I expected in an industry where half the interesting market data is published in Germany. The <a href="#cv" onclick="showTab('cv')">profile</a> has the dates and the detail.
-      </p>
-
-      <!-- HOBBIES: lifted from the icons on your interview pager, but unconfirmed, so left out.
-           Inferred: football, violin, guitar, swimming, tennis, cycling, cooking, reading, travel,
-           and a microphone I could not read (singing? podcasts? public speaking?).
-           Confirm which are real and I will add a line here. -->
-
-      <p>
-        If you&rsquo;re working on forecasting, energy retail or flexibility, <a href="mailto:sb.sij19@gmail.com">say hello</a>.
-      </p>
-
     </section>
 
     <!-- ================= PROJECTS ================= -->
     <section id="view-projects" class="section-view">
-      <h1>Projects &amp; Demos</h1>
-      <p class="subtitle">Things I&rsquo;ve built across forecasting, optimisation and energy retail analytics. The first three run in your browser.</p>
+      <h1>Demos</h1>
+      <p class="subtitle">Projects, interactive tools and technical experiments. The first three run in your browser.</p>
 
       <h2 class="group-heading">Interactive demos</h2>
 
       <div class="item">
         <div class="item-header">
-          <span class="item-title">Regulatory Triage Agent &mdash; LLM Classifier for Code Mods</span>
-          <span class="item-date">Personal</span>
+          <span class="item-title">GB Energy Code Modification Explorer</span>
+          <span class="item-date">Independent project</span>
         </div>
         <p>
-          Six bodies publish code modifications, almost none of which matter to any given supplier — but the handful that move a pass-through cost carry deadlines. So I built a classifier, not a chatbot: a schema it must answer in, and a fourth label meaning <em>ask a human</em>.
+          An LLM-based tool for exploring and analysing electricity-industry code modifications in Great Britain.
         </p>
+        <dl class="proj-meta">
+          <dt>Problem</dt>
+          <dd>Six industry bodies publish code modifications. Few of them matter to any given supplier, but the ones that move a pass-through cost carry deadlines.</dd>
+          <dt>Approach</dt>
+          <dd>The tool uses language models to help interpret modification proposals, identify their main themes and organise relevant information. It is an experiment in applying retrieval and language-model techniques to a large body of regulatory and technical documentation.</dd>
+        </dl>
         <div class="links-line">
-          <a href="regs/">See a run &rarr;</a>
+          <a href="regs/">Open the demo &rarr;</a>
           <span class="sep">&middot;</span>
-          <span style="color: var(--muted); font-size: 0.88rem;">open any item for the prompt, the tool call, the structured answer and what the guardrails did with it</span>
+          <span class="links-note">open any item for the prompt, the tool call, the structured answer and what the guardrails did with it</span>
         </div>
-        <div class="stack-line">Python &middot; Anthropic SDK &middot; Claude Opus 5 &middot; Structured Outputs &middot; Prompt Caching &middot; Tool Use &middot; Batches API &middot; Evals &middot; scikit-learn</div>
+        <div class="stack-line">Python &middot; Anthropic SDK &middot; Structured Outputs &middot; Prompt Caching &middot; Tool Use &middot; Batches API &middot; Evals</div>
       </div>
 
       <div class="item">
         <div class="item-header">
-          <span class="item-title">V2X Value Analysis &mdash; EV Dispatch Optimiser</span>
-          <span class="item-date">OVO Energy (Value)</span>
+          <span class="item-title">EV &amp; V2X Optimisation</span>
+          <span class="item-date">OVO Energy &middot; Value Team</span>
         </div>
         <p>
-          A half-hourly MILP for what a bidirectional EV is actually worth to a household, separating smart charging from vehicle-to-home and vehicle-to-grid. Swept over 577,368 driver and vehicle configurations.
+          An optimisation model exploring how electric vehicles can provide flexibility to the energy system while meeting individual mobility requirements.
         </p>
+        <dl class="proj-meta">
+          <dt>Problem</dt>
+          <dd>What a bidirectional EV is actually worth to a household, and how that value divides between smart charging, vehicle-to-home and vehicle-to-grid.</dd>
+          <dt>Approach</dt>
+          <dd>The model considers charging behaviour, vehicle availability, energy requirements and electricity prices to investigate different charging and vehicle-to-grid strategies. A half-hourly mixed-integer linear program, solved in the browser.</dd>
+        </dl>
         <div class="links-line">
-          <a href="v2x/">Run the optimiser &rarr;</a>
+          <a href="v2x/">Open the demo &rarr;</a>
           <span class="sep">&middot;</span>
-          <span style="color: var(--muted); font-size: 0.88rem;">solves in your browser; change the tariff, battery or driver behaviour and the dispatch re-solves</span>
+          <span class="links-note">change the tariff, battery or driver behaviour and the dispatch re-solves</span>
         </div>
         <div class="stack-line">Python &middot; PuLP / CBC &middot; MILP &middot; pandas &middot; Docker &middot; Terraform &middot; GCP &middot; GitHub Actions</div>
       </div>
 
       <div class="item">
         <div class="item-header">
-          <span class="item-title">Negative Prices in Germany</span>
-          <span class="item-date">Personal</span>
+          <span class="item-title">Negative Electricity Prices in Germany</span>
+          <span class="item-date">Independent project</span>
         </div>
         <p>
-          Britain pays wind farms to switch off; Germany lets the price go below zero — 490 hours under &euro;0 last year, down to &minus;&euro;205/MWh. Almost all of it is midday solar, and the price gives way once renewables pass about 80% of demand.
+          An exploration of negative electricity prices in the German electricity market.
         </p>
+        <dl class="proj-meta">
+          <dt>Problem</dt>
+          <dd>Britain pays wind farms to switch off; Germany lets the wholesale price fall below zero. How often does that happen, how deep does it go, and what conditions produce it?</dd>
+          <dt>Approach</dt>
+          <dd>The project examines periods when wholesale electricity prices fall below zero, looking at the relationship between renewable generation, electricity demand and market conditions. Interactive analysis helps illustrate how these conditions influence price formation and the wider electricity system.</dd>
+        </dl>
         <div class="links-line">
-          <a href="de/">Explore the year &rarr;</a>
+          <a href="de/">Open the demo &rarr;</a>
           <span class="sep">&middot;</span>
-          <span style="color: var(--muted); font-size: 0.88rem;">calendar heatmap, hourly detail, and the renewable-share threshold where prices collapse</span>
+          <span class="links-note">calendar heatmap, hourly detail, and the renewable-share threshold where prices collapse</span>
         </div>
         <div class="stack-line">Python &middot; pandas &middot; ENTSO-E &middot; Time-Series Analysis &middot; SVG Dataviz</div>
       </div>
 
-      <h2 class="group-heading">Selected work &amp; code</h2>
+      <h2 class="group-heading">Code &amp; further work</h2>
 
       <div class="item">
         <div class="item-header">
           <span class="item-title">V2G Charging Hub Optimiser</span>
-          <span class="item-date">Personal</span>
+          <span class="item-date">Independent project</span>
         </div>
         <p>
-          An EV charging hub run as a smart microgrid: rooftop PV, battery storage, a grid connection and a fleet with its own arrival times. The MILP minimises lifetime cost while every vehicle still leaves charged.
+          An EV charging hub modelled as a smart microgrid: rooftop PV, battery storage, a grid connection and a fleet with its own arrival times. The MILP minimises lifetime cost subject to every vehicle leaving charged.
         </p>
         <div class="links-line">
           <a href="https://github.com/srirambadri/Energy/tree/main/V2G_Optimiser" target="_blank" rel="noopener">Code and results on GitHub &rarr;</a>
@@ -727,66 +851,22 @@
 
       <div class="item">
         <div class="item-header">
-          <span class="item-title">GB Price Cap &amp; Non-Commodity Cost Forecasting</span>
-          <span class="item-date">OVO Energy (Margins)</span>
-        </div>
-        <p>
-          Time-series forecasting for the CfD Levy, Capacity Market and BSUoS components of the GB Price Cap, beating Cornwall Insight across three consecutive periods. The interesting part was less the models than automating a forecast that used to be assembled by hand.
-        </p>
-        <div class="stack-line">Python &middot; SQL &middot; Time-Series Forecasting &middot; Elexon &middot; Git</div>
-      </div>
-
-      <div class="item">
-        <div class="item-header">
-          <span class="item-title">Customer &amp; Asset Behaviour Analytics + DSO Bidding</span>
-          <span class="item-date">OVO Energy (Value)</span>
-        </div>
-        <p>
-          Customer and asset behaviour analysis in BigQuery and Looker to inform retail pricing and evaluate the Heat-pump+ proposition. Also peak load strategies for the Scottish Highlands, and automated Piclo telemetry and bidding pipelines.
-        </p>
-        <div class="stack-line">Python &middot; BigQuery &middot; Dataform &middot; Looker &middot; Piclo API</div>
-      </div>
-
-      <div class="item">
-        <div class="item-header">
-          <span class="item-title">European Power Market Forecasting &amp; Streaming Anomaly Detection</span>
+          <span class="item-title">European Power Market Forecasting &amp; Anomaly Detection</span>
           <span class="item-date">FH Aachen</span>
         </div>
         <p>
-          Continuous demand forecasting over SMARD and ENTSO-E market feeds joined to ERA5 weather data, using scikit-learn, PyTorch and TimescaleDB. Alongside it, real-time anomaly detection on Databricks and AWS to catch sensor data going bad before it reached the models.
+          Demand forecasting over SMARD and ENTSO-E market feeds joined to weather data, and streaming anomaly detection to catch sensor data going bad before it reached the models.
         </p>
         <div class="links-line">
           <a href="https://github.com/srirambadri/Energy/tree/main/Consumption_forecasting" target="_blank" rel="noopener">Forecasting code &rarr;</a>
           <span class="sep">&middot;</span>
           <a href="https://github.com/srirambadri/Energy/tree/main/Analysis_ENTSO_E" target="_blank" rel="noopener">ENTSO-E analysis &rarr;</a>
         </div>
-        <div class="stack-line">Python &middot; PyTorch &middot; scikit-learn &middot; TimescaleDB &middot; Tableau &middot; Databricks &middot; AWS</div>
-      </div>
-
-      <div class="item">
-        <div class="item-header">
-          <span class="item-title">BIMScanModeler &amp; PV-eCarPort Smart EV Hub</span>
-          <span class="item-date">Solar Institute J&uuml;lich</span>
-        </div>
-        <p>
-          Led the data science workstreams on a nationally funded building decarbonisation programme, which secured follow-on government funding. Built the smart charging controller behind it, integrating rooftop PV, battery storage and short-term demand forecasting.
-        </p>
-        <div class="stack-line">Python &middot; Demand Forecasting &middot; Optimisation &middot; BESS &amp; PV Integration</div>
-      </div>
-
-      <div class="item">
-        <div class="item-header">
-          <span class="item-title">Autonomous Perception &amp; EV Assembly Automation</span>
-          <span class="item-date">PEM Motion &middot; RWTH Aachen &middot; Fraunhofer</span>
-        </div>
-        <p>
-          Computer vision and C++/Python engineering for semi-autonomous EV assembly stations, and an autonomous delivery robot for assembly lines (A4Blue). The robot reached 95% obstacle detection accuracy and cut operational downtime by 30%.
-        </p>
-        <div class="stack-line">Python &middot; C++ &middot; TensorFlow &middot; Computer Vision &middot; Sensor Fusion</div>
+        <div class="stack-line">Python &middot; TimescaleDB &middot; Databricks &middot; AWS &middot; Time-Series Forecasting</div>
       </div>
     </section>
 
-    <!-- ================= CV ================= -->
+    <!-- ================= PROFILE ================= -->
     <section id="view-cv" class="section-view">
       <div class="item-header" style="margin-bottom: 24px;">
         <div>
@@ -798,123 +878,130 @@
         </a>
       </div>
 
-      <p class="lede">
-        My work sits at the intersection of applied data science, energy markets and engineering. I&rsquo;ve worked on forecasting, optimisation and data engineering problems across energy systems &mdash; from building-level demand modelling and EV charging to electricity market analytics and energy retail &mdash; in research institutes, a technology company and the UK energy retail sector. Most of it has involved taking an analytical model closer to something usable: automated workflows, data pipelines and interactive tools.
+      <h2>Background</h2>
+      <p>
+        My professional background combines engineering, applied data science and energy systems. Over the past seven years, I have worked on analytical and software-based solutions across research, technology development and energy retail.
+      </p>
+      <p>
+        My experience includes developing forecasting and optimisation models, building automated data workflows and analysing the behaviour of energy systems. I have worked on problems ranging from building energy performance and electric vehicle charging to electricity market forecasting and energy retail analytics.
       </p>
 
-      <h2>The path so far</h2>
+      <h2>Career timeline</h2>
       <div class="item">
-        <div class="timeline-wrap">
-          <svg class="timeline" viewBox="0 0 700 250" role="img" aria-label="Career timeline from 2009 to 2026: India, then Germany, then the UK">
-            <g class="tl-bands">
-              <rect x="68.1" y="186" width="143.1" height="22" rx="4"/>
-              <text x="139.6" y="201" text-anchor="middle">India</text>
-              <rect x="211.2" y="186" width="404.0" height="22" rx="4"/>
-              <text x="413.2" y="201" text-anchor="middle">Germany</text>
-              <rect x="615.2" y="186" width="48.8" height="22" rx="4"/>
-              <text x="639.6" y="201" text-anchor="middle">UK</text>
-            </g>
-            <g class="tl-axis">
-              <line x1="58" y1="222" x2="664" y2="222"/>
-              <line class="tick" x1="58.0" y1="218" x2="58.0" y2="226"/>
-              <text x="58.0" y="241" text-anchor="middle">2009</text>
-              <line class="tick" x1="192.7" y1="218" x2="192.7" y2="226"/>
-              <text x="192.7" y="241" text-anchor="middle">2013</text>
-              <line class="tick" x1="327.3" y1="218" x2="327.3" y2="226"/>
-              <text x="327.3" y="241" text-anchor="middle">2017</text>
-              <line class="tick" x1="462.0" y1="218" x2="462.0" y2="226"/>
-              <text x="462.0" y="241" text-anchor="middle">2021</text>
-              <line class="tick" x1="596.7" y1="218" x2="596.7" y2="226"/>
-              <text x="596.7" y="241" text-anchor="middle">2025</text>
-            </g>
-            <text class="tl-track-label" x="4" y="34">EDUCATION</text>
-            <line class="tl-rail" x1="58" y1="52" x2="664" y2="52"/>
-            <g class="tl-node" data-id="be" tabindex="0" role="button" aria-label="B.E. Electronics &amp; Communication, Anna University"><rect class="tl-hit" x="69.2" y="36" width="145.9" height="32"/><rect class="tl-bar" x="78.2" y="48" width="127.9" height="8" rx="4"/><circle class="tl-dot" cx="78.2" cy="52" r="5"/></g>
-            <g class="tl-node" data-id="msc" tabindex="0" role="button" aria-label="M.Sc. Mechatronics, FH Aachen"><rect class="tl-hit" x="207.2" y="36" width="166.2" height="32"/><rect class="tl-bar" x="216.2" y="48" width="148.2" height="8" rx="4"/><circle class="tl-dot" cx="216.2" cy="52" r="5"/></g>
-            <text class="tl-track-label" x="4" y="112">EXPERIENCE</text>
-            <line class="tl-rail" x1="58" y1="130" x2="664" y2="130"/>
-            <g class="tl-node" data-id="ra" tabindex="0" role="button" aria-label="Research Assistant, RWTH Aachen &amp; Fraunhofer"><rect class="tl-hit" x="234.2" y="114" width="132.4" height="32"/><rect class="tl-bar" x="243.2" y="126" width="114.4" height="8" rx="4"/><circle class="tl-dot" cx="243.2" cy="130" r="5"/></g>
-            <g class="tl-node" data-id="pem" tabindex="0" role="button" aria-label="AI &amp; Software Development Engineer, PEM Motion GmbH"><rect class="tl-hit" x="348.6" y="114" width="125.8" height="32"/><rect class="tl-bar" x="357.6" y="126" width="107.8" height="8" rx="4"/><circle class="tl-dot" cx="357.6" cy="130" r="5"/></g>
-            <g class="tl-node" data-id="sij" tabindex="0" role="button" aria-label="Lead Data Scientist, Solar Institut Jülich"><rect class="tl-hit" x="466.5" y="114" width="81.9" height="32"/><rect class="tl-bar" x="475.5" y="126" width="63.9" height="8" rx="4"/><circle class="tl-dot" cx="475.5" cy="130" r="5"/></g>
-            <g class="tl-node" data-id="isbe" tabindex="0" role="button" aria-label="Senior NetZero Associate, ISBE, FH Aachen"><rect class="tl-hit" x="533.8" y="114" width="85.3" height="32"/><rect class="tl-bar" x="542.8" y="126" width="67.3" height="8" rx="4"/><circle class="tl-dot" cx="542.8" cy="130" r="5"/></g>
-            <g class="tl-node tl-current" data-id="ovo" tabindex="0" role="button" aria-label="Senior Analyst, OVO Energy"><rect class="tl-hit" x="611.2" y="114" width="58.4" height="32"/><rect class="tl-bar" x="620.2" y="126" width="40.4" height="8" rx="4"/><circle class="tl-dot" cx="620.2" cy="130" r="5"/></g>
-          </svg>
+        <div class="tl" id="tl">
+          <div class="tl-track">
+            <h3 class="tl-track-name">Education</h3>
+            <div class="tl-lane" id="tl-lane-edu"></div>
+          </div>
+          <div class="tl-track">
+            <h3 class="tl-track-name">Experience</h3>
+            <div class="tl-lane" id="tl-lane-exp"></div>
+          </div>
+          <div class="tl-scale" aria-hidden="true">
+            <div class="tl-geo" id="tl-geo"></div>
+            <div class="tl-axis" id="tl-axis"></div>
+          </div>
         </div>
         <div class="tl-detail" id="tl-detail" aria-live="polite"></div>
-        <p class="tl-hint no-print">Hover, tap or tab through the markers for the detail; on a narrow screen the chart scrolls sideways. Chennai to Aachen to Birmingham, if you follow the band underneath.</p>
+        <p class="tl-hint no-print">Hover, tap or tab through any role for the detail.</p>
       </div>
 
-      <h2>Experience</h2>
+      <h2>Professional Experience</h2>
 
       <div class="item">
         <div class="item-header">
-          <span class="item-title">Senior Analyst</span>
-          <span class="item-date">2025 &ndash; present</span>
+          <span class="item-title">OVO Energy</span>
         </div>
-        <div class="item-org"><a href="https://www.ovoenergy.com/" target="_blank" rel="noopener">OVO Energy</a> &middot; Bristol / Birmingham, UK</div>
         <div class="role-split">
-          <div class="role-sub-label">Margins team &mdash; current</div>
+          <div class="role-sub-head">
+            <span class="role-sub-title">Senior Analyst &mdash; Margins Team</span>
+            <span class="item-date">Bristol, UK &middot; September 2025 &ndash; Present</span>
+          </div>
+          <p class="role-intro">I work on forecasting and analytical processes supporting energy retail margins.</p>
           <ul>
-            <li>Forecast the non-commodity components of the GB Price Cap &mdash; CfD Levy, Capacity Market and BSUoS &mdash; and the cost modelling that sits behind them.</li>
-            <li>Support trading and commercial decisions with hedging analysis, and automate a forecast that used to be assembled by hand.</li>
+            <li>Developing and maintaining time-series forecasts for key non-commodity components of the GB Energy Price Cap, including the CfD Levy, Capacity Market and BSUoS.</li>
+            <li>Improving forecasting and reporting workflows to reduce manual effort and improve reliability.</li>
+            <li>Analysing wholesale and non-commodity market data to support hedging activities and commercial decisions.</li>
+            <li>Maintaining import and export price-stack analysis and communicating regulatory and market developments to stakeholders.</li>
           </ul>
         </div>
         <div class="role-split">
-          <div class="role-sub-label">Value team &mdash; previously</div>
+          <div class="role-sub-head">
+            <span class="role-sub-title">Senior Analyst &mdash; Value Team</span>
+            <span class="item-date">Bristol, UK &middot; 2025</span>
+          </div>
+          <p class="role-intro">My work in the Value Team focused on evaluating the commercial potential of flexible energy assets and customer propositions.</p>
           <ul>
-            <li>Customer and asset behaviour analytics in BigQuery and Looker, informing retail pricing and the Heat-pump+ proposition.</li>
-            <li>MILP valuation of bidirectional EVs for flexibility propositions, separating smart charging from V2H and V2G &mdash; <a href="v2x/">run the optimiser &rarr;</a></li>
-            <li>Peak-load strategies for the Scottish Highlands, and automated Piclo telemetry and DSO bidding workflows.</li>
+            <li>Developed mathematical optimisation and predictive models to assess energy propositions, including EV and heat-pump flexibility &mdash; <a href="v2x/">see the EV &amp; V2X demo &rarr;</a></li>
+            <li>Analysed customer and asset behaviour using SQL, BigQuery and Looker to understand commercial performance and identify value opportunities.</li>
+            <li>Designed peak-load management strategies to reduce customer bills and help address local network constraints.</li>
+            <li>Built automated data pipelines and API integrations to monitor asset availability and support flexibility-market bidding.</li>
           </ul>
         </div>
       </div>
 
       <div class="item">
         <div class="item-header">
-          <span class="item-title">Senior NetZero Associate</span>
-          <span class="item-date">2023 &ndash; 2025</span>
+          <span class="item-title">FH Aachen &mdash; Institute for Smart Building Engineering</span>
         </div>
-        <div class="item-org">ISBE, FH Aachen &middot; Aachen, Germany</div>
+        <div class="role-sub-head">
+          <span class="role-sub-title">Senior NetZero Associate</span>
+          <span class="item-date">Germany &middot; May 2023 &ndash; May 2025</span>
+        </div>
+        <p class="role-intro">Worked on data-driven approaches to improve energy performance and support the decarbonisation of buildings and local energy systems.</p>
         <ul>
-          <li>Built continuous energy demand forecasting over SMARD and ENTSO-E market feeds joined to ERA5 weather data, served from TimescaleDB.</li>
-          <li>Ran real-time anomaly detection on Databricks and AWS, catching sensor data going bad before it reached the models.</li>
+          <li>Developed automated data ingestion and continuous demand-forecasting workflows using Python and TimescaleDB.</li>
+          <li>Integrated electricity market data from SMARD and ENTSO-E with weather datasets for energy forecasting.</li>
+          <li>Developed anomaly-detection and monitoring workflows using Databricks and AWS services.</li>
+          <li>Conducted techno-economic analysis of energy systems involving storage, EV charging, heat pumps and building retrofits.</li>
         </ul>
       </div>
 
       <div class="item">
         <div class="item-header">
-          <span class="item-title">Lead Data Scientist</span>
-          <span class="item-date">2021 &ndash; 2023</span>
+          <span class="item-title">Solar Institute J&uuml;lich</span>
         </div>
-        <div class="item-org">Solar Institut J&uuml;lich &middot; J&uuml;lich, Germany</div>
+        <div class="role-sub-head">
+          <span class="role-sub-title">Lead Data Scientist</span>
+          <span class="item-date">Germany &middot; May 2021 &ndash; April 2023</span>
+        </div>
+        <p class="role-intro">Worked on applied data science and energy-system research, including projects related to building digitalisation and smart charging.</p>
         <ul>
-          <li>Led the analytical workstreams on BIMScanModeler, a nationally funded building-decarbonisation programme that secured follow-on government funding.</li>
-          <li>Built the smart EV charging controller behind PV-eCarPort, integrating rooftop PV, battery storage and short-term demand forecasting.</li>
-          <li>Coordinated technical delivery and reporting across the project partners.</li>
+          <li>Led analytical workstreams within the BIMScanModeler research programme.</li>
+          <li>Coordinated technical activities, project milestones and reporting across multidisciplinary teams.</li>
+          <li>Developed energy-management and smart-charging approaches for an EV charging hub integrating photovoltaic generation, battery storage and demand forecasting.</li>
+          <li>Contributed to follow-on research proposals and funding activities.</li>
         </ul>
       </div>
 
       <div class="item">
         <div class="item-header">
-          <span class="item-title">AI &amp; Software Development Engineer</span>
-          <span class="item-date">2017 &ndash; 2021</span>
+          <span class="item-title">PEM Motion GmbH</span>
         </div>
-        <div class="item-org">PEM Motion GmbH &middot; Aachen, Germany</div>
+        <div class="role-sub-head">
+          <span class="role-sub-title">AI &amp; Software Development Engineer</span>
+          <span class="item-date">Germany &middot; December 2017 &ndash; February 2021</span>
+        </div>
+        <p class="role-intro">Worked on intelligent automation and software development for advanced electric-vehicle manufacturing concepts.</p>
         <ul>
-          <li>Applied machine learning and computer vision to semi-autonomous EV assembly stations.</li>
-          <li>C++ and Python engineering for manufacturing automation, with the validation and code quality that production lines demand.</li>
+          <li>Developed software and automation approaches for semi-autonomous production stations.</li>
+          <li>Contributed to implementation, testing and validation of software components.</li>
+          <li>Worked on improving the reliability and scalability of automated production processes.</li>
         </ul>
       </div>
 
       <div class="item">
         <div class="item-header">
-          <span class="item-title">Research Assistant</span>
-          <span class="item-date">2014 &ndash; 2017</span>
+          <span class="item-title">RWTH Aachen University &amp; Fraunhofer</span>
         </div>
-        <div class="item-org">RWTH Aachen &amp; Fraunhofer &middot; Aachen, Germany</div>
+        <div class="role-sub-head">
+          <span class="role-sub-title">Research Assistant</span>
+          <span class="item-date">Germany &middot; June 2014 &ndash; December 2017</span>
+        </div>
+        <p class="role-intro">My early research work focused on optimisation and autonomous systems.</p>
         <ul>
-          <li>Optimisation models for EV charging hub siting and infrastructure planning.</li>
-          <li>An autonomous delivery robot for assembly lines (A4BLUE), using computer vision and sensor fusion.</li>
+          <li>Developed optimisation approaches for locating commercial electric-vehicle charging infrastructure.</li>
+          <li>Contributed to autonomous delivery-robot development for industrial assembly-line applications within the A4Blue project.</li>
         </ul>
       </div>
 
@@ -923,44 +1010,37 @@
         <div class="skills-grid">
 
           <div class="skill-group">
-            <div class="skill-group-label">Programming &amp; data</div>
+            <div class="skill-group-label">Programming &amp; Data Analysis</div>
             <div class="chips">
-              <span class="chip key">Python</span><span class="chip key">SQL</span><span class="chip">pandas</span><span class="chip">NumPy</span><span class="chip">SciPy</span><span class="chip">C++</span><span class="chip">PostgreSQL</span><span class="chip">TimescaleDB</span>
+              <span class="chip key">Python</span><span class="chip key">SQL</span><span class="chip">C++</span><span class="chip">Pandas</span><span class="chip">NumPy</span><span class="chip">SciPy</span><span class="chip">BigQuery</span><span class="chip">TimescaleDB</span><span class="chip">PostgreSQL</span>
             </div>
           </div>
 
           <div class="skill-group">
-            <div class="skill-group-label">Data science &amp; modelling</div>
+            <div class="skill-group-label">Data Science &amp; Modelling</div>
             <div class="chips">
-              <span class="chip key">Time-Series Forecasting</span><span class="chip key">MILP Optimisation</span><span class="chip">Anomaly Detection</span><span class="chip">Statistical Modelling</span><span class="chip">Regression</span><span class="chip">Classification</span><span class="chip">Clustering</span><span class="chip">Model Validation &amp; Monitoring</span><span class="chip">scikit-learn</span><span class="chip">PyTorch</span><span class="chip">TensorFlow</span><span class="chip">XGBoost</span><span class="chip">LightGBM</span><span class="chip">DARTS</span><span class="chip">Nixtla</span>
+              <span class="chip key">Time-series forecasting</span><span class="chip">Predictive modelling</span><span class="chip">Anomaly detection</span><span class="chip">Statistical analysis</span><span class="chip key">Mathematical optimisation (MILP)</span>
             </div>
           </div>
 
           <div class="skill-group">
-            <div class="skill-group-label">Cloud &amp; data engineering</div>
+            <div class="skill-group-label">Cloud &amp; Data Engineering</div>
             <div class="chips">
-              <span class="chip key">GCP BigQuery</span><span class="chip">Dataform</span><span class="chip">Databricks</span><span class="chip">AWS SageMaker</span><span class="chip">Kinesis</span><span class="chip">Lambda</span><span class="chip">S3</span><span class="chip">Docker</span><span class="chip">Terraform</span><span class="chip">Git</span><span class="chip">CI/CD</span><span class="chip">MLflow</span><span class="chip">API Integrations</span>
+              <span class="chip">Databricks</span><span class="chip">AWS</span><span class="chip">GCP</span><span class="chip">Automated data pipelines</span><span class="chip">API integrations</span><span class="chip">Data monitoring</span>
             </div>
           </div>
 
           <div class="skill-group">
-            <div class="skill-group-label">LLMs &amp; applied AI</div>
+            <div class="skill-group-label">Energy Systems &amp; Markets</div>
             <div class="chips">
-              <span class="chip key">LLMs</span><span class="chip">RAG</span><span class="chip">Anthropic SDK</span><span class="chip">LangChain</span><span class="chip">Structured Outputs</span><span class="chip">Evals</span>
+              <span class="chip key">GB &amp; European electricity markets</span><span class="chip">Energy retail</span><span class="chip">Wholesale market analysis</span><span class="chip key">Price Cap forecasting</span><span class="chip">Energy flexibility</span><span class="chip">EV charging</span><span class="chip">Building energy systems</span>
             </div>
           </div>
 
           <div class="skill-group">
-            <div class="skill-group-label">Visualisation</div>
+            <div class="skill-group-label">Visualisation &amp; Reporting</div>
             <div class="chips">
               <span class="chip">Tableau</span><span class="chip">Looker</span><span class="chip">Grafana</span>
-            </div>
-          </div>
-
-          <div class="skill-group">
-            <div class="skill-group-label">Energy domain</div>
-            <div class="chips">
-              <span class="chip key">GB &amp; EU Energy Retail</span><span class="chip">Wholesale &amp; Non-Commodity Cost Modelling</span><span class="chip">Price Cap Components</span><span class="chip">Flexibility &amp; DSO Markets</span><span class="chip">EV / V2X</span><span class="chip">I&amp;C</span><span class="chip">Customer &amp; Asset Behaviour Analytics</span><span class="chip">Elexon</span><span class="chip">ENTSO-E</span><span class="chip">SMARD</span><span class="chip">Piclo</span>
             </div>
           </div>
 
@@ -973,16 +1053,16 @@
           <div class="meta-entry">
             <div>
               <span class="meta-title">M.Sc. Mechatronics</span>
-              <span class="meta-org">FH Aachen &middot; Aachen, Germany</span>
+              <span class="meta-org">Aachen University of Applied Sciences, Germany</span>
             </div>
-            <span class="item-date">2013 &ndash; 2018</span>
+            <span class="item-date">September 2013 &ndash; February 2018</span>
           </div>
           <div class="meta-entry">
             <div>
-              <span class="meta-title">B.E. Electronics &amp; Communication</span>
-              <span class="meta-org">Anna University &middot; Chennai, India</span>
+              <span class="meta-title">B.E. Electronics &amp; Communication Engineering</span>
+              <span class="meta-org">Anna University, India</span>
             </div>
-            <span class="item-date">2009 &ndash; 2013</span>
+            <span class="item-date">August 2009 &ndash; May 2013</span>
           </div>
         </div>
 
@@ -1000,14 +1080,15 @@
               <span class="meta-title">Code-Based Electricity Markets</span>
               <span class="meta-org">Barcelona School of Economics</span>
             </div>
+            <span class="item-date">2025</span>
           </div>
         </div>
 
-        <h2>Selected publications</h2>
+        <h2>Selected Publications</h2>
         <div class="item">
           <ul class="pub-list">
-            <li><em>DiggiTwin: End-to-end use of digital twins to realise a climate-neutral building stock</em></li>
-            <li><em>Data-driven non-intrusive method of accessing building envelope</em></li>
+            <li><em>DiggiTwin: End-to-end use of digital twins to realise a climate-neutral building stock.</em></li>
+            <li><em>Data-driven non-intrusive method of accessing building envelope.</em> (2024)</li>
           </ul>
         </div>
       </div>
@@ -1046,82 +1127,154 @@
     }
 
     // ---- career timeline ----
-    const TL = {
-          "be": {
-                "role": "B.E. Electronics & Communication",
-                "org": "Anna University",
-                "place": "Chennai, India",
-                "years": "2009 – 2013",
-                "detail": "Four years of electronics and communication engineering in Chennai."
-          },
-          "msc": {
-                "role": "M.Sc. Mechatronics",
-                "org": "FH Aachen",
-                "place": "Aachen, Germany",
-                "years": "2013 – 2018",
-                "detail": "Moved to Germany for a masters in mechatronics — the pivot from hardware toward systems and modelling."
-          },
-          "ra": {
-                "role": "Research Assistant",
-                "org": "RWTH Aachen & Fraunhofer",
-                "place": "Germany",
-                "years": "2014 – 2017",
-                "detail": "Optimisation models for EV charging hub siting, and a computer-vision delivery robot for assembly lines (A4BLUE)."
-          },
-          "pem": {
-                "role": "AI & Software Development Engineer",
-                "org": "PEM Motion GmbH",
-                "place": "Germany",
-                "years": "2017 – 2021",
-                "detail": "Machine learning and computer vision for semi-autonomous EV assembly stations."
-          },
-          "sij": {
-                "role": "Lead Data Scientist",
-                "org": "Solar Institut Jülich",
-                "place": "Germany",
-                "years": "2021 – 2023",
-                "detail": "Led a nationally funded building-decarbonisation programme (BIMScanModeler) and built a smart charging controller for a PV-powered EV hub."
-          },
-          "isbe": {
-                "role": "Senior NetZero Associate",
-                "org": "ISBE, FH Aachen",
-                "place": "Germany",
-                "years": "2023 – 2025",
-                "detail": "Demand forecasting on SMARD and ENTSO-E data, and anomaly detection pipelines on Databricks and AWS."
-          },
-          "ovo": {
-                "role": "Senior Analyst",
-                "org": "OVO Energy",
-                "place": "Bristol / Birmingham, UK",
-                "years": "2025 – present",
-                "detail": "Value team first, now Margins — forecasting GB Price Cap components and partnering with trading on hedging."
-          }
-    };
+    // One source of truth: the chart, its labels and the detail panel all read from this.
+    // To add a role, add an entry — nothing is positioned by hand any more.
+    const TL_START = 2009;
+    const TL_END = 2027;              // the scale runs to the end of the current year
+    const TL = [
+      {
+        id: "be", track: "edu", from: 2009.58, to: 2013.42, short: "B.E. Electronics",
+        role: "B.E. Electronics & Communication Engineering",
+        org: "Anna University",
+        place: "India",
+        years: "August 2009 – May 2013",
+        detail: "Undergraduate degree in electronics and communication engineering."
+      },
+      {
+        id: "msc", track: "edu", from: 2013.67, to: 2018.17, short: "M.Sc. Mechatronics",
+        role: "M.Sc. Mechatronics",
+        org: "Aachen University of Applied Sciences",
+        place: "Germany",
+        years: "September 2013 – February 2018",
+        detail: "Masters in mechatronics, alongside research and engineering work in Aachen."
+      },
+      {
+        id: "ra", track: "exp", from: 2014.42, to: 2017.92, short: "RWTH & Fraunhofer",
+        role: "Research Assistant",
+        org: "RWTH Aachen University & Fraunhofer",
+        place: "Germany",
+        years: "June 2014 – December 2017",
+        detail: "Optimisation approaches for locating commercial EV charging infrastructure, and autonomous delivery-robot development within the A4Blue project."
+      },
+      {
+        id: "pem", track: "exp", from: 2017.92, to: 2021.17, short: "PEM Motion",
+        role: "AI & Software Development Engineer",
+        org: "PEM Motion GmbH",
+        place: "Germany",
+        years: "December 2017 – February 2021",
+        detail: "Software and automation for semi-autonomous production stations in electric-vehicle manufacturing."
+      },
+      {
+        id: "sij", track: "exp", from: 2021.33, to: 2023.33, short: "Solar Institute Jülich",
+        role: "Lead Data Scientist",
+        org: "Solar Institute Jülich",
+        place: "Germany",
+        years: "May 2021 – April 2023",
+        detail: "Led analytical workstreams within the BIMScanModeler programme, and developed smart-charging approaches for an EV charging hub with PV and battery storage."
+      },
+      {
+        id: "isbe", track: "exp", from: 2023.33, to: 2025.42, short: "FH Aachen",
+        role: "Senior NetZero Associate",
+        org: "FH Aachen — Institute for Smart Building Engineering",
+        place: "Germany",
+        years: "May 2023 – May 2025",
+        detail: "Automated data ingestion and continuous demand forecasting, plus anomaly detection and monitoring workflows on Databricks and AWS."
+      },
+      {
+        id: "ovo", track: "exp", from: 2025.67, to: TL_END, short: "OVO Energy", current: true,
+        role: "Senior Analyst",
+        org: "OVO Energy",
+        place: "Bristol, UK",
+        years: "September 2025 – Present",
+        detail: "Margins Team: forecasting the non-commodity components of the GB Energy Price Cap. Previously the Value Team, on flexible assets and customer propositions."
+      }
+    ];
+
+    const TL_GEO = [
+      { label: "India", from: 2009.58, to: 2013.67 },
+      { label: "Germany", from: 2013.67, to: 2025.42 },
+      { label: "UK", from: 2025.42, to: TL_END }
+    ];
+
+    const TL_TICKS = [2009, 2013, 2017, 2021, 2025];
 
     (function () {
       const panel = document.getElementById('tl-detail');
-      if (!panel) return;
-      const nodes = document.querySelectorAll('.tl-node');
+      const lanes = {
+        edu: document.getElementById('tl-lane-edu'),
+        exp: document.getElementById('tl-lane-exp')
+      };
+      if (!panel || !lanes.edu || !lanes.exp) return;
+
+      const span = TL_END - TL_START;
+      const pct = y => ((y - TL_START) / span) * 100;
+
+      // everything is positioned as a percentage, so the chart fits whatever width it gets
+      function place(el, from, to) {
+        el.style.setProperty('--l', pct(from).toFixed(3) + '%');
+        el.style.setProperty('--w', (((to - from) / span) * 100).toFixed(3) + '%');
+      }
+
+      const items = TL.map(d => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tl-item' + (d.current ? ' is-current' : '');
+        b.dataset.id = d.id;
+        b.setAttribute('aria-label', d.role + ', ' + d.org + ', ' + d.years);
+        place(b, d.from, d.to);
+
+        const label = document.createElement('span');
+        label.className = 'tl-label';
+        label.textContent = d.short;
+
+        const years = document.createElement('span');
+        years.className = 'tl-years';
+        years.textContent = d.years;
+
+        b.appendChild(label);
+        b.appendChild(years);
+        lanes[d.track].appendChild(b);
+        return b;
+      });
+
+      const geo = document.getElementById('tl-geo');
+      TL_GEO.forEach(g => {
+        const s = document.createElement('span');
+        s.textContent = g.label;
+        place(s, g.from, g.to);
+        geo.appendChild(s);
+      });
+
+      const axis = document.getElementById('tl-axis');
+      TL_TICKS.forEach((t, i) => {
+        const s = document.createElement('span');
+        s.textContent = t;
+        s.style.setProperty('--l', pct(t).toFixed(3) + '%');
+        if (i === 0) s.className = 'at-start';
+        axis.appendChild(s);
+      });
+      const nowTick = document.createElement('span');
+      nowTick.className = 'at-end';
+      nowTick.textContent = 'now';
+      nowTick.style.setProperty('--l', '100%');
+      axis.appendChild(nowTick);
 
       function show(id) {
-        const d = TL[id];
+        const d = TL.find(x => x.id === id);
         if (!d) return;
         panel.innerHTML =
           '<div class="tl-role"></div><div class="tl-meta"></div><p class="tl-body"></p>';
         panel.querySelector('.tl-role').textContent = d.role;
-        panel.querySelector('.tl-meta').textContent = d.org + ' \u00b7 ' + d.place + ' \u00b7 ' + d.years;
+        panel.querySelector('.tl-meta').textContent = d.org + ' · ' + d.place + ' · ' + d.years;
         panel.querySelector('.tl-body').textContent = d.detail;
-        nodes.forEach(n => n.classList.toggle('on', n.dataset.id === id));
+        items.forEach(n => n.classList.toggle('on', n.dataset.id === id));
       }
 
-      nodes.forEach(n => {
+      items.forEach(n => {
         const id = n.dataset.id;
         n.addEventListener('mouseenter', () => show(id));
         n.addEventListener('focus', () => show(id));
         n.addEventListener('click', () => show(id));
-        n.addEventListener('keydown', e => {
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(id); }
-        });
       });
 
       show('ovo');   // land on the current role
