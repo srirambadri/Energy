@@ -428,7 +428,12 @@
       border-radius: 8px;
       background: var(--surface);
       padding: 13px 16px;
+      /* the script raises this to the tallest role so hovering doesn't shift the page */
       min-height: 92px;
+    }
+
+    .tl-pane.is-hidden {
+      display: none;
     }
 
     .tl-detail .tl-role {
@@ -440,14 +445,59 @@
     .tl-detail .tl-meta {
       font-size: 0.88rem;
       color: var(--muted);
-      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tl-block {
+      margin-top: 12px;
+    }
+
+    /* a second team under the same employer */
+    .tl-block + .tl-block {
+      margin-top: 18px;
+      padding-top: 15px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .tl-block-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 2px 14px;
+      margin-bottom: 4px;
+    }
+
+    .tl-block-title {
+      font-weight: 600;
+      font-size: 0.93rem;
+    }
+
+    .tl-block-dates {
+      font-size: 0.85rem;
+      color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
 
     .tl-detail .tl-body {
       font-size: 0.92rem;
       margin: 0;
-      color: var(--text);
+      color: var(--muted);
+    }
+
+    .tl-detail ul {
+      margin: 7px 0 0 0;
+      padding-left: 18px;
+      font-size: 0.92rem;
+    }
+
+    .tl-detail li {
+      margin-bottom: 5px;
+    }
+
+    .tl-block-link {
+      margin: 8px 0 0 0;
+      font-size: 0.9rem;
     }
 
     .tl-hint {
@@ -704,7 +754,11 @@
       .tl-item { border-color: #9ca3af; color: #000; background: transparent; }
       .tl-item.is-current { border-color: #047857; color: #047857; }
       .tl-geo span { background: #f3f4f6; }
-      .tl-detail { background: transparent; border-color: #9ca3af; }
+      .tl-detail { background: transparent; border-color: #9ca3af; min-height: 0 !important; }
+      /* print the whole career, not just the role that happened to be selected */
+      .tl-pane.is-hidden { display: block; }
+      .tl-pane + .tl-pane { margin-top: 14px; padding-top: 12px; border-top: 1px solid #d1d5db; }
+      .tl-pane { break-inside: avoid; }
     }
   
 .theme-toggle{display:inline-flex;align-items:center;justify-content:center}
@@ -913,107 +967,7 @@
           </div>
         </div>
         <div class="tl-detail" id="tl-detail" aria-live="polite"></div>
-        <p class="tl-hint no-print">Hover, tap or tab through any role for the detail.</p>
-      </div>
-
-      <h2>Professional Experience</h2>
-
-      <div class="item">
-        <div class="item-header">
-          <span class="item-title">OVO Energy</span>
-          <span class="item-date">Bristol, UK &middot; 2025 &ndash; Present</span>
-        </div>
-        <div class="role-split">
-          <div class="role-sub-head">
-            <span class="role-sub-title">Senior Analyst &mdash; Margins Team</span>
-            <span class="item-date">September 2025 &ndash; Present</span>
-          </div>
-          <p class="role-intro">I work on forecasting and analytical processes supporting energy retail margins.</p>
-          <ul>
-            <li>Developing and maintaining time-series forecasts for key non-commodity components of the GB Energy Price Cap, including the CfD Levy, Capacity Market and BSUoS.</li>
-            <li>Improving forecasting and reporting workflows to reduce manual effort and improve reliability.</li>
-            <li>Analysing wholesale and non-commodity market data to support hedging activities and commercial decisions.</li>
-            <li>Maintaining import and export price-stack analysis and communicating regulatory and market developments to stakeholders.</li>
-          </ul>
-        </div>
-        <div class="role-split">
-          <div class="role-sub-head">
-            <span class="role-sub-title">Senior Analyst &mdash; Value Team</span>
-            <span class="item-date">2025</span>
-          </div>
-          <p class="role-intro">My work in the Value Team focused on evaluating the commercial potential of flexible energy assets and customer propositions.</p>
-          <ul>
-            <li>Developed mathematical optimisation and predictive models to assess energy propositions, including EV and heat-pump flexibility &mdash; <a href="v2x/">see the EV &amp; V2X demo &rarr;</a></li>
-            <li>Analysed customer and asset behaviour using SQL, BigQuery and Looker to understand commercial performance and identify value opportunities.</li>
-            <li>Designed peak-load management strategies to reduce customer bills and help address local network constraints.</li>
-            <li>Built automated data pipelines and API integrations to monitor asset availability and support flexibility-market bidding.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="item">
-        <div class="item-header">
-          <span class="item-title">FH Aachen &mdash; Institute for Smart Building Engineering</span>
-          <span class="item-date">Germany &middot; May 2023 &ndash; May 2025</span>
-        </div>
-        <div class="role-sub-head">
-          <span class="role-sub-title">Senior NetZero Associate</span>
-        </div>
-        <p class="role-intro">Worked on data-driven approaches to improve energy performance and support the decarbonisation of buildings and local energy systems.</p>
-        <ul>
-          <li>Developed automated data ingestion and continuous demand-forecasting workflows using Python and TimescaleDB.</li>
-          <li>Integrated electricity market data from SMARD and ENTSO-E with weather datasets for energy forecasting.</li>
-          <li>Developed anomaly-detection and monitoring workflows using Databricks and AWS services.</li>
-          <li>Conducted techno-economic analysis of energy systems involving storage, EV charging, heat pumps and building retrofits.</li>
-        </ul>
-      </div>
-
-      <div class="item">
-        <div class="item-header">
-          <span class="item-title">Solar Institute J&uuml;lich</span>
-          <span class="item-date">Germany &middot; May 2021 &ndash; April 2023</span>
-        </div>
-        <div class="role-sub-head">
-          <span class="role-sub-title">Lead Data Scientist</span>
-        </div>
-        <p class="role-intro">Worked on applied data science and energy-system research, including projects related to building digitalisation and smart charging.</p>
-        <ul>
-          <li>Led analytical workstreams within the BIMScanModeler research programme.</li>
-          <li>Coordinated technical activities, project milestones and reporting across multidisciplinary teams.</li>
-          <li>Developed energy-management and smart-charging approaches for an EV charging hub integrating photovoltaic generation, battery storage and demand forecasting.</li>
-          <li>Contributed to follow-on research proposals and funding activities.</li>
-        </ul>
-      </div>
-
-      <div class="item">
-        <div class="item-header">
-          <span class="item-title">PEM Motion GmbH</span>
-          <span class="item-date">Germany &middot; December 2017 &ndash; February 2021</span>
-        </div>
-        <div class="role-sub-head">
-          <span class="role-sub-title">AI &amp; Software Development Engineer</span>
-        </div>
-        <p class="role-intro">Worked on intelligent automation and software development for advanced electric-vehicle manufacturing concepts.</p>
-        <ul>
-          <li>Developed software and automation approaches for semi-autonomous production stations.</li>
-          <li>Contributed to implementation, testing and validation of software components.</li>
-          <li>Worked on improving the reliability and scalability of automated production processes.</li>
-        </ul>
-      </div>
-
-      <div class="item">
-        <div class="item-header">
-          <span class="item-title">RWTH Aachen University &amp; Fraunhofer</span>
-          <span class="item-date">Germany &middot; June 2014 &ndash; December 2017</span>
-        </div>
-        <div class="role-sub-head">
-          <span class="role-sub-title">Research Assistant</span>
-        </div>
-        <p class="role-intro">My early research work focused on optimisation and autonomous systems.</p>
-        <ul>
-          <li>Developed optimisation approaches for locating commercial electric-vehicle charging infrastructure.</li>
-          <li>Contributed to autonomous delivery-robot development for industrial assembly-line applications within the A4Blue project.</li>
-        </ul>
+        <p class="tl-hint no-print">Hover, tap or tab through any role to see what I worked on. The CV has the full detail.</p>
       </div>
 
       <h2>Technical Skills</h2>
@@ -1151,7 +1105,7 @@
         org: "Anna University",
         place: "India",
         years: "August 2009 – May 2013",
-        detail: "Undergraduate degree in electronics and communication engineering."
+        blocks: [{ intro: "Undergraduate degree in electronics and communication engineering." }]
       },
       {
         id: "msc", track: "edu", from: 2013.67, to: 2018.17, short: "M.Sc. Mechatronics",
@@ -1159,7 +1113,7 @@
         org: "Aachen University of Applied Sciences",
         place: "Germany",
         years: "September 2013 – February 2018",
-        detail: "Masters in mechatronics, alongside research and engineering work in Aachen."
+        blocks: [{ intro: "Masters in mechatronics, alongside research and engineering work in Aachen." }]
       },
       {
         id: "ra", track: "exp", from: 2014.42, to: 2017.92, short: "RWTH & Fraunhofer",
@@ -1167,7 +1121,13 @@
         org: "RWTH Aachen University & Fraunhofer",
         place: "Germany",
         years: "June 2014 – December 2017",
-        detail: "Optimisation approaches for locating commercial EV charging infrastructure, and autonomous delivery-robot development within the A4Blue project."
+        blocks: [{
+          intro: "My early research work focused on optimisation and autonomous systems.",
+          bullets: [
+            "Developed optimisation approaches for locating commercial electric-vehicle charging infrastructure.",
+            "Contributed to autonomous delivery-robot development for industrial assembly-line applications within the A4Blue project."
+          ]
+        }]
       },
       {
         id: "pem", track: "exp", from: 2017.92, to: 2021.17, short: "PEM Motion",
@@ -1175,7 +1135,14 @@
         org: "PEM Motion GmbH",
         place: "Germany",
         years: "December 2017 – February 2021",
-        detail: "Software and automation for semi-autonomous production stations in electric-vehicle manufacturing."
+        blocks: [{
+          intro: "Worked on intelligent automation and software development for advanced electric-vehicle manufacturing concepts.",
+          bullets: [
+            "Developed software and automation approaches for semi-autonomous production stations.",
+            "Contributed to implementation, testing and validation of software components.",
+            "Worked on improving the reliability and scalability of automated production processes."
+          ]
+        }]
       },
       {
         id: "sij", track: "exp", from: 2021.33, to: 2023.33, short: "Solar Institute Jülich",
@@ -1183,7 +1150,15 @@
         org: "Solar Institute Jülich",
         place: "Germany",
         years: "May 2021 – April 2023",
-        detail: "Led analytical workstreams within the BIMScanModeler programme, and developed smart-charging approaches for an EV charging hub with PV and battery storage."
+        blocks: [{
+          intro: "Worked on applied data science and energy-system research, including projects related to building digitalisation and smart charging.",
+          bullets: [
+            "Led analytical workstreams within the BIMScanModeler research programme.",
+            "Coordinated technical activities, project milestones and reporting across multidisciplinary teams.",
+            "Developed energy-management and smart-charging approaches for an EV charging hub integrating photovoltaic generation, battery storage and demand forecasting.",
+            "Contributed to follow-on research proposals and funding activities."
+          ]
+        }]
       },
       {
         id: "isbe", track: "exp", from: 2023.33, to: 2025.42, short: "FH Aachen",
@@ -1191,7 +1166,15 @@
         org: "FH Aachen — Institute for Smart Building Engineering",
         place: "Germany",
         years: "May 2023 – May 2025",
-        detail: "Automated data ingestion and continuous demand forecasting, plus anomaly detection and monitoring workflows on Databricks and AWS."
+        blocks: [{
+          intro: "Worked on data-driven approaches to improve energy performance and support the decarbonisation of buildings and local energy systems.",
+          bullets: [
+            "Developed automated data ingestion and continuous demand-forecasting workflows using Python and TimescaleDB.",
+            "Integrated electricity market data from SMARD and ENTSO-E with weather datasets for energy forecasting.",
+            "Developed anomaly-detection and monitoring workflows using Databricks and AWS services.",
+            "Conducted techno-economic analysis of energy systems involving storage, EV charging, heat pumps and building retrofits."
+          ]
+        }]
       },
       {
         id: "ovo", track: "exp", from: 2025.67, to: TL_END, short: "OVO", current: true,
@@ -1199,7 +1182,31 @@
         org: "OVO Energy",
         place: "Bristol, UK",
         years: "2025 – Present",
-        detail: "Margins Team (September 2025 – present): forecasting the non-commodity components of the GB Energy Price Cap. Previously the Value Team, on flexible energy assets and customer propositions."
+        blocks: [
+          {
+            title: "Margins Team",
+            dates: "September 2025 – Present",
+            intro: "I work on forecasting and analytical processes supporting energy retail margins.",
+            bullets: [
+              "Developing and maintaining time-series forecasts for key non-commodity components of the GB Energy Price Cap, including the CfD Levy, Capacity Market and BSUoS.",
+              "Improving forecasting and reporting workflows to reduce manual effort and improve reliability.",
+              "Analysing wholesale and non-commodity market data to support hedging activities and commercial decisions.",
+              "Maintaining import and export price-stack analysis and communicating regulatory and market developments to stakeholders."
+            ]
+          },
+          {
+            title: "Value Team",
+            dates: "2025",
+            intro: "My work in the Value Team focused on evaluating the commercial potential of flexible energy assets and customer propositions.",
+            bullets: [
+              "Developed mathematical optimisation and predictive models to assess energy propositions, including EV and heat-pump flexibility.",
+              "Analysed customer and asset behaviour using SQL, BigQuery and Looker to understand commercial performance and identify value opportunities.",
+              "Designed peak-load management strategies to reduce customer bills and help address local network constraints.",
+              "Built automated data pipelines and API integrations to monitor asset availability and support flexibility-market bidding."
+            ],
+            link: { href: "v2x/", text: "See the EV & V2X demo →" }
+          }
+        ]
       }
     ];
 
@@ -1265,16 +1272,18 @@
         });
       }
 
+      function fitAll() { fitLanes(); fitPanel(); }
+
       let pending = false;
       function scheduleFit() {
         if (pending) return;
         pending = true;
-        requestAnimationFrame(() => { pending = false; fitLanes(); });
+        requestAnimationFrame(() => { pending = false; fitAll(); });
       }
 
       window.addEventListener('resize', scheduleFit);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLanes);
-      window.tlFit = fitLanes;   // showTab calls this when the Profile tab becomes visible
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+      window.tlFit = fitAll;   // showTab calls this when the Profile tab becomes visible
 
       const geo = document.getElementById('tl-geo');
       TL_GEO.forEach(g => {
@@ -1298,14 +1307,66 @@
       nowTick.style.setProperty('--l', '100%');
       axis.appendChild(nowTick);
 
+      // Every role's pane is built once and kept in the DOM. One is visible at a time;
+      // the panel reserves the height of the tallest so hovering doesn't shift the page.
+      function el(tag, cls, text) {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text) n.textContent = text;
+        return n;
+      }
+
+      const panes = {};
+      TL.forEach(d => {
+        const pane = el('div', 'tl-pane');
+        pane.appendChild(el('div', 'tl-role', d.role));
+        pane.appendChild(el('div', 'tl-meta', d.org + ' · ' + d.place + ' · ' + d.years));
+
+        d.blocks.forEach(b => {
+          const block = el('div', 'tl-block');
+          if (b.title) {
+            const head = el('div', 'tl-block-head');
+            head.appendChild(el('span', 'tl-block-title', b.title));
+            if (b.dates) head.appendChild(el('span', 'tl-block-dates', b.dates));
+            block.appendChild(head);
+          }
+          if (b.intro) block.appendChild(el('p', 'tl-body', b.intro));
+          if (b.bullets) {
+            const ul = el('ul');
+            b.bullets.forEach(t => ul.appendChild(el('li', null, t)));
+            block.appendChild(ul);
+          }
+          if (b.link) {
+            const p = el('p', 'tl-block-link');
+            const a = el('a', null, b.link.text);
+            a.href = b.link.href;
+            p.appendChild(a);
+            block.appendChild(p);
+          }
+          pane.appendChild(block);
+        });
+
+        panes[d.id] = pane;
+        panel.appendChild(pane);
+      });
+
+      function fitPanel() {
+        panel.style.minHeight = '';
+        if (!panel.offsetParent) return;
+        let tallest = 0;
+        for (const p of panel.children) {
+          const hidden = p.classList.contains('is-hidden');
+          if (hidden) { p.classList.remove('is-hidden'); }
+          tallest = Math.max(tallest, p.offsetHeight);
+          if (hidden) p.classList.add('is-hidden');
+        }
+        // panel padding is 13px top and bottom
+        panel.style.minHeight = (tallest + 26) + 'px';
+      }
+
       function show(id) {
-        const d = TL.find(x => x.id === id);
-        if (!d) return;
-        panel.innerHTML =
-          '<div class="tl-role"></div><div class="tl-meta"></div><p class="tl-body"></p>';
-        panel.querySelector('.tl-role').textContent = d.role;
-        panel.querySelector('.tl-meta').textContent = d.org + ' · ' + d.place + ' · ' + d.years;
-        panel.querySelector('.tl-body').textContent = d.detail;
+        if (!panes[id]) return;
+        Object.keys(panes).forEach(k => panes[k].classList.toggle('is-hidden', k !== id));
         items.forEach(n => n.classList.toggle('on', n.dataset.id === id));
       }
 
@@ -1317,7 +1378,7 @@
       });
 
       show('ovo');   // land on the current role
-      fitLanes();
+      fitAll();
     })();
 
     // the CV PDF is not in the repo yet — don't show a download that 404s.
