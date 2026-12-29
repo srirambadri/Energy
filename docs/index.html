@@ -567,35 +567,27 @@
       margin-bottom: 22px;
     }
 
-    /* Problem / Approach read as run-in labels, not as section headings */
+    /* Problem / Approach — stacked label above its text */
     .proj-meta {
       margin: 14px 0 0 0;
       font-size: 0.95rem;
     }
 
     .proj-meta dt {
-      display: inline;
+      font-size: 0.72rem;
       font-weight: 600;
-      color: var(--text);
-    }
-
-    .proj-meta dt::after {
-      content: " \2014 ";
-      font-weight: 400;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
       color: var(--muted);
+      margin-bottom: 3px;
     }
 
     .proj-meta dd {
-      display: inline;
-      margin: 0;
-      color: var(--text);
+      margin: 0 0 12px 0;
     }
 
-    /* ends the run-in line without closing the inline flow */
-    .proj-meta dd::after {
-      content: "";
-      display: block;
-      margin-bottom: 11px;
+    .proj-meta dd:last-child {
+      margin-bottom: 0;
     }
 
     .links-note {
