@@ -900,13 +900,15 @@
           <span class="badge badge-independent">Personal</span>
         </div>
         <p>
-          An LLM-based tool for exploring and analysing electricity-industry code modifications in Great Britain.
+          An LLM that triages the GB code-modification registers into a review queue, and shows its working.
         </p>
         <dl class="proj-meta">
           <dt>Problem</dt>
-          <dd>Electricity-industry code modifications vary considerably in their relevance to individual suppliers. Some can have direct implications for pass-through costs and regulatory obligations.</dd>
+          <dd>Six industry bodies publish modifications against the GB energy codes, and Ofgem publishes on top of them &mdash; a few dozen items most weeks. Almost none of it matters to any given supplier, but a handful moves a cost you forecast and a smaller handful carries a deadline. Someone still has to read all of it to find that handful.</dd>
           <dt>Approach</dt>
-          <dd>This project explores an LLM-based classification approach that identifies relevant modifications, extracts structured information and flags cases that need human review. It is built as a classifier rather than a chatbot: the model answers inside a fixed schema, and a fourth label refers an item to a human instead of guessing.</dd>
+          <dd>Only the published fields are extracted into a fixed schema: code, title, proposer, date raised, summary, governance path and status. The policy lives in a written rubric rather than in the code, and the prompt is generated from it, so changing the policy means editing one file. The model returns a validated structure &mdash; one of four labels, the rubric clause it relied on, and a verbatim quote from the text it was given &mdash; and if that quote cannot be found character for character in what was sent, the answer is downgraded to <em>abstain</em>. Nothing is forecast here; it is a classification problem, and the fourth label exists because missing an urgent item costs far more than escalating one unnecessarily.</dd>
+          <dt>Result</dt>
+          <dd>Scored on recall of urgent items rather than accuracy, and compared against simple baselines before being believed. On this distribution, always answering &ldquo;none&rdquo; is already 57% accurate and catches nothing &mdash; which is why accuracy is the wrong headline.</dd>
         </dl>
         <p class="links-note">In the demo: open any item for the prompt, the tool call, the structured answer and what the guardrails did with it.</p>
         <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; Anthropic SDK &middot; Structured Outputs &middot; Prompt Caching &middot; Batches API &middot; scikit-learn &middot; Evals</div>
@@ -921,13 +923,15 @@
           <span class="badge badge-work">OVO Energy &middot; Value Team</span>
         </div>
         <p>
-          A half-hourly MILP exploring the potential household value of bidirectional EVs, comparing smart charging with vehicle-to-home and vehicle-to-grid strategies. The analysis evaluates 577,368 driver and vehicle configurations.
+          A half-hourly optimiser for what a bidirectional EV is worth to a household, beyond what ordinary smart charging already delivers.
         </p>
         <dl class="proj-meta">
           <dt>Problem</dt>
-          <dd>How much flexibility a bidirectional EV can offer a household while still meeting the driver&rsquo;s mobility requirements, and how that value divides between smart charging, vehicle-to-home and vehicle-to-grid.</dd>
+          <dd>V2X kept being discussed in kilowatts when the business needed pounds &mdash; and specifically how many pounds <em>beyond</em> what smart charging already delivers, which is the only number that justifies the extra hardware.</dd>
           <dt>Approach</dt>
-          <dd>The model considers charging behaviour, vehicle availability, energy requirements and electricity prices, and solves in the browser. The 577,368 figure is a full factorial of modelled driver and vehicle configurations, not customers or deployed vehicles, and the outputs are modelled potential value rather than realised commercial or household savings.</dd>
+          <dd>One household-day is treated as a cost minimisation over 48 settlement periods. Inputs are the import and export tariff, a half-hourly home demand shape, battery capacity, charge and discharge limits and round-trip efficiency. The driver is the hard constraint: the battery has to reach its target state of charge by the ready-by time and hold it until the car is unplugged. The same model is then solved four times with different flows switched off &mdash; unmanaged, V1G, V2H, V2G &mdash; so each value stream is separated rather than bundled together. No forecasting is involved: prices and demand go in as inputs, so the question is dispatch, not prediction. The full sweep covers 577,368 driver and vehicle configurations &mdash; modelled combinations, not customers or deployed vehicles.</dd>
+          <dt>Result</dt>
+          <dd>The tariff turns out to be the input that decides whether bidirectional charging is worth anything at all. Everything the model reports is modelled potential value under the assumptions set, not realised commercial or household savings.</dd>
         </dl>
         <p class="links-note">In the demo: change the tariff, battery or driver behaviour and the dispatch re-solves.</p>
         <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; PuLP / CBC &middot; MILP &middot; pandas &middot; Docker &middot; Terraform &middot; GCP &middot; GitHub Actions</div>
@@ -942,13 +946,15 @@
           <span class="badge badge-work">Research &middot; FH Aachen</span>
         </div>
         <p>
-          An exploration of negative electricity prices in Germany, examining 490 hours of below-zero prices in the 12 months to June 2025, including a low of &minus;&euro;205/MWh.
+          An exploration of the 490 hours when German wholesale prices fell below zero in the 12 months to June 2025, down to a low of &minus;&euro;205/MWh.
         </p>
         <dl class="proj-meta">
           <dt>Problem</dt>
-          <dd>Britain pays wind farms to switch off; Germany lets the wholesale price fall below zero. How often does that happen, how deep does it go, and what conditions produce it?</dd>
+          <dd>Britain pays wind farms to switch off. Germany lets the price fall below zero instead, and whoever is willing to consume at that moment gets paid to do it. How often does that happen, how far does it go, and what does the grid look like when it does?</dd>
           <dt>Approach</dt>
-          <dd>The analysis looks at the relationship between renewable generation, electricity demand and market prices, with particular attention to periods of high solar generation.</dd>
+          <dd>Hourly ENTSO-E data for the German bidding zone &mdash; day-ahead price, generation by technology and load &mdash; comes from the dataset behind a day-ahead price forecasting project built with DARTS, which paired ENTSO-E generation with OpenWeatherMap weather for five cities. For this question the forecasts are set aside and the actuals used directly: prices rounded once to the cent so a &minus;&euro;0.04 hour stays negative, generation converted to GW, and days cut on German local time while the hourly arrays stay in UTC order, so that 23- and 25-hour clock-change days stay exact rather than fudged.</dd>
+          <dt>Result</dt>
+          <dd>Below-zero hours are a solar phenomenon. Solar averages 32.5&nbsp;GW during them against 8.1&nbsp;GW across the year, while wind barely moves (12.8 against 11.6&nbsp;GW); 96% of them have above-average solar and 95% fall between 09:00 and 17:00. Price falls steeply once wind and solar pass about 80% of demand, but going below zero only becomes the majority case above roughly 90%.</dd>
         </dl>
         <p class="links-note">In the demo: calendar heatmap, hourly detail, and how the price behaves as renewables rise past 80% of demand.</p>
         <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; pandas &middot; ENTSO-E &middot; Time-Series Analysis &middot; SVG Dataviz</div>
