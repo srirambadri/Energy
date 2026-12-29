@@ -897,19 +897,19 @@
             <a href="regs/">GB Energy Code Modification Explorer</a>
             <a class="demo-go" href="regs/">Open demo &rarr;</a>
           </span>
-          <span class="badge badge-independent">Independent project</span>
+          <span class="badge badge-independent">Personal</span>
         </div>
         <p>
           An LLM-based tool for exploring and analysing electricity-industry code modifications in Great Britain.
         </p>
         <dl class="proj-meta">
           <dt>Problem</dt>
-          <dd>Six industry bodies publish code modifications. Few of them matter to any given supplier, but the ones that move a pass-through cost carry deadlines.</dd>
+          <dd>Electricity-industry code modifications vary considerably in their relevance to individual suppliers. Some can have direct implications for pass-through costs and regulatory obligations.</dd>
           <dt>Approach</dt>
-          <dd>The tool uses language models to help interpret modification proposals, identify their main themes and organise relevant information. It is built as a classifier rather than a chatbot: the model answers inside a fixed schema, and a fourth label refers an item to a human instead of guessing. It is an experiment in applying retrieval and language-model techniques to a large body of regulatory and technical documentation.</dd>
+          <dd>This project explores an LLM-based classification approach that identifies relevant modifications, extracts structured information and flags cases that need human review. It is built as a classifier rather than a chatbot: the model answers inside a fixed schema, and a fourth label refers an item to a human instead of guessing.</dd>
         </dl>
         <p class="links-note">In the demo: open any item for the prompt, the tool call, the structured answer and what the guardrails did with it.</p>
-        <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; Anthropic SDK &middot; Structured Outputs &middot; Prompt Caching &middot; Tool Use &middot; Batches API &middot; Evals</div>
+        <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; Anthropic SDK &middot; Structured Outputs &middot; Prompt Caching &middot; Batches API &middot; scikit-learn &middot; Evals</div>
       </div>
 
       <div class="item">
@@ -921,13 +921,13 @@
           <span class="badge badge-work">OVO Energy &middot; Value Team</span>
         </div>
         <p>
-          An optimisation model exploring how electric vehicles can provide flexibility to the energy system while meeting individual mobility requirements.
+          A half-hourly MILP exploring the potential household value of bidirectional EVs, comparing smart charging with vehicle-to-home and vehicle-to-grid strategies. The analysis evaluates 577,368 driver and vehicle configurations.
         </p>
         <dl class="proj-meta">
           <dt>Problem</dt>
-          <dd>What a bidirectional EV is actually worth to a household, and how that value divides between smart charging, vehicle-to-home and vehicle-to-grid.</dd>
+          <dd>How much flexibility a bidirectional EV can offer a household while still meeting the driver&rsquo;s mobility requirements, and how that value divides between smart charging, vehicle-to-home and vehicle-to-grid.</dd>
           <dt>Approach</dt>
-          <dd>The model considers charging behaviour, vehicle availability, energy requirements and electricity prices to investigate different charging and vehicle-to-grid strategies. A half-hourly mixed-integer linear program, solved in the browser. The figures it produces are modelled outcomes under the assumptions you set, not realised commercial value.</dd>
+          <dd>The model considers charging behaviour, vehicle availability, energy requirements and electricity prices, and solves in the browser. The 577,368 figure is a full factorial of modelled driver and vehicle configurations, not customers or deployed vehicles, and the outputs are modelled potential value rather than realised commercial or household savings.</dd>
         </dl>
         <p class="links-note">In the demo: change the tariff, battery or driver behaviour and the dispatch re-solves.</p>
         <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; PuLP / CBC &middot; MILP &middot; pandas &middot; Docker &middot; Terraform &middot; GCP &middot; GitHub Actions</div>
@@ -939,16 +939,16 @@
             <a href="de/">Negative Electricity Prices in Germany</a>
             <a class="demo-go" href="de/">Open demo &rarr;</a>
           </span>
-          <span class="badge badge-independent">Independent project</span>
+          <span class="badge badge-independent">Personal</span>
         </div>
         <p>
-          An exploration of negative electricity prices in the German electricity market.
+          An exploration of negative electricity prices in Germany, examining 490 hours of below-zero prices in the 12 months to June 2025, including a low of &minus;&euro;205/MWh.
         </p>
         <dl class="proj-meta">
           <dt>Problem</dt>
           <dd>Britain pays wind farms to switch off; Germany lets the wholesale price fall below zero. How often does that happen, how deep does it go, and what conditions produce it?</dd>
           <dt>Approach</dt>
-          <dd>The project examines periods when wholesale electricity prices fall below zero, looking at the relationship between renewable generation, electricity demand and market conditions. Interactive analysis helps illustrate how these conditions influence price formation and the wider electricity system.</dd>
+          <dd>The analysis looks at the relationship between renewable generation, electricity demand and market prices, with particular attention to periods of high solar generation.</dd>
         </dl>
         <p class="links-note">In the demo: calendar heatmap, hourly detail, and how the price behaves as renewables rise past 80% of demand.</p>
         <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; pandas &middot; ENTSO-E &middot; Time-Series Analysis &middot; SVG Dataviz</div>
@@ -962,7 +962,7 @@
             <a href="https://github.com/srirambadri/Energy/tree/main/V2G_Optimiser" target="_blank" rel="noopener">V2G Charging Hub Optimiser</a>
             <a class="demo-go" href="https://github.com/srirambadri/Energy/tree/main/V2G_Optimiser" target="_blank" rel="noopener">View code &rarr;</a>
           </span>
-          <span class="badge badge-independent">Independent project</span>
+          <span class="badge badge-independent">Personal</span>
         </div>
         <p>
           An EV charging hub modelled as a smart microgrid: rooftop PV, battery storage, a grid connection and a fleet with its own arrival times. The MILP minimises lifetime cost subject to every vehicle leaving charged.
@@ -972,8 +972,30 @@
 
       <div class="item">
         <div class="item-header">
+          <span class="item-title">GB Price Cap &amp; Non-Commodity Cost Forecasting</span>
+          <span class="badge badge-work">OVO Energy &middot; Margins Team</span>
+        </div>
+        <p>
+          Time-series forecasting for the CfD Levy, Capacity Market and BSUoS components of the GB Price Cap. The work also involved automating a forecasting process that had previously relied on manual data preparation and reporting.
+        </p>
+        <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; SQL &middot; Time-Series Forecasting</div>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
+          <span class="item-title">Customer &amp; Asset Behaviour Analytics / DSO Bidding</span>
+          <span class="badge badge-work">OVO Energy &middot; Value Team</span>
+        </div>
+        <p>
+          Analysed customer and asset behaviour using BigQuery and Looker to inform retail pricing and evaluate the Heat-pump+ proposition. Also developed peak-load strategies for the Scottish Highlands and automated Piclo telemetry and bidding workflows for DSO flexibility markets.
+        </p>
+        <div class="stack-line"><span class="stack-label">Built with</span> BigQuery &middot; Looker &middot; Piclo API &middot; Python</div>
+      </div>
+
+      <div class="item">
+        <div class="item-header">
           <span class="item-title">European Power Market Forecasting &amp; Anomaly Detection</span>
-          <span class="badge badge-work">FH Aachen</span>
+          <span class="badge badge-work">Research &middot; FH Aachen</span>
         </div>
         <p>
           Demand forecasting over SMARD and ENTSO-E market feeds joined to weather data, and streaming anomaly detection to catch sensor data going bad before it reached the models.
