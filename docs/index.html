@@ -428,8 +428,8 @@
       border-radius: 8px;
       background: var(--surface);
       padding: 13px 16px;
-      /* the script raises this to the tallest role so hovering doesn't shift the page */
-      min-height: 92px;
+      /* sizes to whichever role is showing; this is only a floor so it never collapses */
+      min-height: 80px;
     }
 
     .tl-pane.is-hidden {
@@ -754,7 +754,7 @@
       .tl-item { border-color: #9ca3af; color: #000; background: transparent; }
       .tl-item.is-current { border-color: #047857; color: #047857; }
       .tl-geo span { background: #f3f4f6; }
-      .tl-detail { background: transparent; border-color: #9ca3af; min-height: 0 !important; }
+      .tl-detail { background: transparent; border-color: #9ca3af; min-height: 0; }
       /* print the whole career, not just the role that happened to be selected */
       .tl-pane.is-hidden { display: block; }
       .tl-pane + .tl-pane { margin-top: 14px; padding-top: 12px; border-top: 1px solid #d1d5db; }
@@ -1272,18 +1272,16 @@
         });
       }
 
-      function fitAll() { fitLanes(); fitPanel(); }
-
       let pending = false;
       function scheduleFit() {
         if (pending) return;
         pending = true;
-        requestAnimationFrame(() => { pending = false; fitAll(); });
+        requestAnimationFrame(() => { pending = false; fitLanes(); });
       }
 
       window.addEventListener('resize', scheduleFit);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
-      window.tlFit = fitAll;   // showTab calls this when the Profile tab becomes visible
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLanes);
+      window.tlFit = fitLanes;   // showTab calls this when the Profile tab becomes visible
 
       const geo = document.getElementById('tl-geo');
       TL_GEO.forEach(g => {
@@ -1350,20 +1348,6 @@
         panel.appendChild(pane);
       });
 
-      function fitPanel() {
-        panel.style.minHeight = '';
-        if (!panel.offsetParent) return;
-        let tallest = 0;
-        for (const p of panel.children) {
-          const hidden = p.classList.contains('is-hidden');
-          if (hidden) { p.classList.remove('is-hidden'); }
-          tallest = Math.max(tallest, p.offsetHeight);
-          if (hidden) p.classList.add('is-hidden');
-        }
-        // panel padding is 13px top and bottom
-        panel.style.minHeight = (tallest + 26) + 'px';
-      }
-
       function show(id) {
         if (!panes[id]) return;
         Object.keys(panes).forEach(k => panes[k].classList.toggle('is-hidden', k !== id));
@@ -1378,7 +1362,7 @@
       });
 
       show('ovo');   // land on the current role
-      fitAll();
+      fitLanes();
     })();
 
     // the CV PDF is not in the repo yet — don't show a download that 404s.
