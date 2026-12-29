@@ -590,6 +590,10 @@
       margin-bottom: 0;
     }
 
+    .proj-meta dt.dt-result {
+      color: var(--link);
+    }
+
     /* A role under an employer heading */
     .role-sub-head {
       display: flex;
@@ -897,12 +901,12 @@
           An LLM that triages the GB code-modification registers into a review queue, and shows its working.
         </p>
         <dl class="proj-meta">
-          <dt>Problem</dt>
+          <dt>01 &middot; Problem</dt>
           <dd>Six industry bodies publish modifications against the GB energy codes, and Ofgem publishes on top of them &mdash; a few dozen items most weeks. Almost none of it matters to any given supplier, but a handful moves a cost you forecast and a smaller handful carries a deadline. Someone still has to read all of it to find that handful.</dd>
-          <dt>Approach</dt>
+          <dt>02 &middot; Approach</dt>
           <dd>Only the published fields are extracted into a fixed schema: code, title, proposer, date raised, summary, governance path and status. The policy lives in a written rubric rather than in the code, and the prompt is generated from it, so changing the policy means editing one file. The model returns a validated structure &mdash; one of four labels, the rubric clause it relied on, and a verbatim quote from the text it was given &mdash; and if that quote cannot be found character for character in what was sent, the answer is downgraded to <em>abstain</em>. Nothing is forecast here; it is a classification problem, and the fourth label exists because missing an urgent item costs far more than escalating one unnecessarily.</dd>
-          <dt>Result</dt>
-          <dd>Scored on recall of urgent items rather than accuracy, and compared against simple baselines before being believed. On this distribution, always answering &ldquo;none&rdquo; is already 57% accurate and catches nothing &mdash; which is why accuracy is the wrong headline.</dd>
+          <dt class="dt-result">03 &middot; Results &amp; Demo</dt>
+          <dd>Scored on recall of urgent items rather than accuracy, and compared against simple baselines before being believed &mdash; on this distribution, always answering &ldquo;none&rdquo; is already 57% accurate and catches nothing. The demo runs the pipeline over fifteen register items and opens up each decision: the prompt, the structured answer, the rubric clause and the quote it rests on, and what the guard did when an answer could not be traced back to the source.</dd>
         </dl>
         <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; Anthropic SDK &middot; Structured Outputs &middot; Prompt Caching &middot; Batches API &middot; scikit-learn &middot; Evals</div>
       </div>
@@ -919,12 +923,12 @@
           A half-hourly optimiser for what a bidirectional EV is worth to a household, beyond what ordinary smart charging already delivers.
         </p>
         <dl class="proj-meta">
-          <dt>Problem</dt>
+          <dt>01 &middot; Problem</dt>
           <dd>V2X kept being discussed in kilowatts when the business needed pounds &mdash; and specifically how many pounds <em>beyond</em> what smart charging already delivers, which is the only number that justifies the extra hardware.</dd>
-          <dt>Approach</dt>
-          <dd>One household-day is treated as a cost minimisation over 48 settlement periods. Inputs are the import and export tariff, a half-hourly home demand shape, battery capacity, charge and discharge limits and round-trip efficiency. The driver is the hard constraint: the battery has to reach its target state of charge by the ready-by time and hold it until the car is unplugged. The same model is then solved four times with different flows switched off &mdash; unmanaged, V1G, V2H, V2G &mdash; so each value stream is separated rather than bundled together. No forecasting is involved: prices and demand go in as inputs, so the question is dispatch, not prediction. The full sweep covers 577,368 driver and vehicle configurations &mdash; modelled combinations, not customers or deployed vehicles.</dd>
-          <dt>Result</dt>
-          <dd>The tariff turns out to be the input that decides whether bidirectional charging is worth anything at all. Everything the model reports is modelled potential value under the assumptions set, not realised commercial or household savings.</dd>
+          <dt>02 &middot; Approach</dt>
+          <dd>One household-day is treated as a cost minimisation over 48 settlement periods. Inputs are the import and export tariff, a half-hourly home demand shape, battery capacity, charge and discharge limits and round-trip efficiency. The driver is the hard constraint: the battery has to reach its target state of charge by the ready-by time and hold it until the car is unplugged. The same model is then solved four times with different flows switched off &mdash; unmanaged, V1G, V2H, V2G &mdash; so each value stream is separated rather than bundled together. No forecasting is involved: prices and demand go in as inputs, so the question is dispatch, not prediction.</dd>
+          <dt class="dt-result">03 &middot; Results &amp; Demo</dt>
+          <dd>The full sweep covers 577,368 driver and vehicle configurations &mdash; modelled combinations, not customers or deployed vehicles. The tariff turns out to be the input that decides whether bidirectional charging is worth anything at all: on a flat rate there is little to arbitrage, while a half-hourly dynamic tariff opens the spread the model trades against. The demo re-solves as you change the tariff, battery, demand shape or driver behaviour, and shows the dispatch and state of charge behind each result. Everything it reports is modelled potential value under the assumptions set, not realised savings.</dd>
         </dl>
         <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; PuLP / CBC &middot; MILP &middot; pandas &middot; Docker &middot; Terraform &middot; GCP &middot; GitHub Actions</div>
       </div>
@@ -941,12 +945,12 @@
           An exploration of the 490 hours when German wholesale prices fell below zero in the 12 months to June 2025, down to a low of &minus;&euro;205/MWh.
         </p>
         <dl class="proj-meta">
-          <dt>Problem</dt>
+          <dt>01 &middot; Problem</dt>
           <dd>Britain pays wind farms to switch off. Germany lets the price fall below zero instead, and whoever is willing to consume at that moment gets paid to do it. How often does that happen, how far does it go, and what does the grid look like when it does?</dd>
-          <dt>Approach</dt>
+          <dt>02 &middot; Approach</dt>
           <dd>Hourly ENTSO-E data for the German bidding zone &mdash; day-ahead price, generation by technology and load &mdash; comes from the dataset behind a day-ahead price forecasting project built with DARTS, which paired ENTSO-E generation with OpenWeatherMap weather for five cities. For this question the forecasts are set aside and the actuals used directly: prices rounded once to the cent so a &minus;&euro;0.04 hour stays negative, generation converted to GW, and days cut on German local time while the hourly arrays stay in UTC order, so that 23- and 25-hour clock-change days stay exact rather than fudged.</dd>
-          <dt>Result</dt>
-          <dd>Below-zero hours are a solar phenomenon. Solar averages 32.5&nbsp;GW during them against 8.1&nbsp;GW across the year, while wind barely moves (12.8 against 11.6&nbsp;GW); 96% of them have above-average solar and 95% fall between 09:00 and 17:00. Price falls steeply once wind and solar pass about 80% of demand, but going below zero only becomes the majority case above roughly 90%.</dd>
+          <dt class="dt-result">03 &middot; Results &amp; Demo</dt>
+          <dd>Below-zero hours are a solar phenomenon. Solar averages 32.5&nbsp;GW during them against 8.1&nbsp;GW across the year, while wind barely moves (12.8 against 11.6&nbsp;GW); 96% of them have above-average solar and 95% fall between 09:00 and 17:00. Price falls steeply once wind and solar pass about 80% of demand, but going below zero only becomes the majority case above roughly 90%. The demo puts the year on a calendar heatmap, opens any day down to the hour, and shows the price against renewable share so the threshold is visible rather than asserted.</dd>
         </dl>
         <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; pandas &middot; ENTSO-E &middot; Time-Series Analysis &middot; SVG Dataviz</div>
       </div>
@@ -962,25 +966,41 @@
           <span class="badge badge-independent">Personal</span>
         </div>
         <p>
-          An EV charging hub modelled as a smart microgrid: rooftop PV, battery storage, a grid connection and a fleet with its own arrival times. The MILP minimises lifetime cost subject to every vehicle leaving charged.
+          An EV charging hub run as a smart microgrid: rooftop PV, battery storage, a grid connection and a fleet with its own arrival times.
         </p>
-        <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; MILP &middot; PuLP &middot; SMARD &middot; PV &amp; BESS Integration</div>
+        <dl class="proj-meta">
+          <dt>01 &middot; Problem</dt>
+          <dd>A hub with its own solar, a battery and a grid connection has to decide every interval what to draw from and what to store. Without coordination the local generation goes unused and the grid connection sets both the cost and the strain on the network &mdash; while every vehicle still has to leave with the charge its driver needs.</dd>
+          <dt>02 &middot; Approach</dt>
+          <dd>Three inputs: SMARD market prices, load, wind and solar; battery and grid-connection limits; and per-vehicle parameters &mdash; capacity, state of charge on arrival, required state of charge at departure, and the docking schedule. A mixed-integer linear program sets the power flows between grid, PV, battery and each vehicle, minimising combined investment and operating cost over the asset lifetime, with both smart charging and V2G available to it. Prices and generation are given, so this is scheduling rather than forecasting.</dd>
+          <dt class="dt-result">03 &middot; Results</dt>
+          <dd>The battery charges overnight when prices are low and discharges into the peak, so arbitrage and peak shaving fall out of the cost objective rather than being scripted. Every vehicle still reaches its required departure state of charge, including those that discharge to support the hub through high-price periods. The repo holds the plots: battery state of charge against market price, and per-vehicle charge profiles across the simulation.</dd>
+        </dl>
+        <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; MILP &middot; OR-Tools &middot; pandas &middot; SMARD &middot; PV &amp; BESS</div>
       </div>
 
       <div class="item">
         <div class="item-header">
-          <span class="item-title">European Power Market Forecasting &amp; Anomaly Detection</span>
+          <span class="item-title">Energy Demand Forecasting &amp; Market Data Pipelines</span>
           <span class="badge badge-work">Research &middot; FH Aachen</span>
         </div>
         <p>
-          Demand forecasting over SMARD and ENTSO-E market feeds joined to weather data, and streaming anomaly detection to catch sensor data going bad before it reached the models.
+          Forecasting energy demand from market and weather data, with monitoring on the feeds the models depend on.
         </p>
+        <dl class="proj-meta">
+          <dt>01 &middot; Problem</dt>
+          <dd>A demand forecast is only as good as the data reaching it. Missing measurements, stuck sensors and inconsistent feeds degrade a model quietly, and they are hard to separate from a genuine change in how the system is behaving.</dd>
+          <dt>02 &middot; Approach</dt>
+          <dd>Automated pipelines combined SMARD and ENTSO-E market data with weather data for time-series forecasting, with anomaly detection and monitoring running on the incoming feeds. Two pieces of this are public and linked below: an ENTSO-E ETL and analysis notebook using entsoe-py, pandas and Plotly, which produces daily means, monthly peaks and a heat matrix of German generation by technology and time of day; and a demand-forecasting study on the London Energy Dataset &mdash; 5,567 households, November 2011 to February 2014, joined to weather data &mdash; built to compare model families on the same series.</dd>
+          <dt class="dt-result">03 &middot; Results</dt>
+          <dd>Gradient-boosted trees (XGBoost, LightGBM) were put directly against sequence models (RNN, LSTM) rather than assuming either would win, and scored on RMSE, MAE and R&sup2;. The deep models improved with smaller batch sizes and more epochs. The pipeline and monitoring work around them was the less visible half: data that arrives clean is what makes the model comparison mean anything.</dd>
+        </dl>
         <div class="links-line">
           <a href="https://github.com/srirambadri/Energy/tree/main/Consumption_forecasting" target="_blank" rel="noopener">Forecasting code &rarr;</a>
           <span class="sep">&middot;</span>
           <a href="https://github.com/srirambadri/Energy/tree/main/Analysis_ENTSO_E" target="_blank" rel="noopener">ENTSO-E analysis &rarr;</a>
         </div>
-        <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; TimescaleDB &middot; Databricks &middot; AWS &middot; Time-Series Forecasting</div>
+        <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; pandas &middot; XGBoost &middot; LightGBM &middot; TensorFlow / Keras &middot; entsoe-py &middot; Plotly &middot; TimescaleDB &middot; Databricks &middot; AWS</div>
       </div>
     </section>
 
