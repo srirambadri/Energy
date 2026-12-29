@@ -227,10 +227,18 @@
       margin-bottom: 6px;
     }
 
+    /* The tech list was too easy to skip past — give it a rule and real contrast */
     .stack-line {
       font-size: 0.88rem;
+      color: var(--text);
+      margin-top: 14px;
+      padding-top: 11px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stack-label {
       color: var(--muted);
-      margin-top: 6px;
+      margin-right: 7px;
     }
 
     .links-line {
@@ -559,32 +567,41 @@
       margin-bottom: 22px;
     }
 
-    /* Project cards: problem / approach */
+    /* Problem / Approach read as run-in labels, not as section headings */
     .proj-meta {
       margin: 14px 0 0 0;
       font-size: 0.95rem;
     }
 
     .proj-meta dt {
-      font-size: 0.72rem;
+      display: inline;
       font-weight: 600;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .proj-meta dt::after {
+      content: " \2014 ";
+      font-weight: 400;
       color: var(--muted);
-      margin-bottom: 3px;
     }
 
     .proj-meta dd {
-      margin: 0 0 12px 0;
+      display: inline;
+      margin: 0;
+      color: var(--text);
     }
 
-    .proj-meta dd:last-child {
-      margin-bottom: 0;
+    /* ends the run-in line without closing the inline flow */
+    .proj-meta dd::after {
+      content: "";
+      display: block;
+      margin-bottom: 11px;
     }
 
     .links-note {
       color: var(--muted);
-      font-size: 0.88rem;
+      font-size: 0.9rem;
+      margin: 0;
     }
 
     /* A role under an employer heading */
@@ -608,18 +625,69 @@
       color: var(--muted);
     }
 
-    /* Group headings inside a list of items */
+    /* Section divider on the Demos page — deliberately unlike the run-in labels below it */
     .group-heading {
-      font-size: 0.74rem;
+      font-size: 1.15rem;
       font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin: 42px 0 18px 0;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin: 46px 0 22px 0;
+      padding-bottom: 9px;
+      border-bottom: 2px solid var(--border);
     }
 
     .group-heading:first-of-type {
       margin-top: 30px;
+    }
+
+    /* Project title doubles as the link to its demo */
+    .item-title a {
+      color: var(--text);
+    }
+
+    .item-title a:hover {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    .demo-go {
+      display: inline-block;
+      margin-left: 10px;
+      padding: 2px 11px;
+      border: 1px solid var(--link);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--link);
+      white-space: nowrap;
+      vertical-align: 1px;
+    }
+
+    .demo-go:hover {
+      background: var(--link);
+      color: var(--bg);
+      text-decoration: none;
+    }
+
+    /* Who the work was for — professional and independent read differently */
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 2px 9px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .badge-work {
+      color: var(--link);
+      border: 1px solid var(--link);
+    }
+
+    .badge-independent {
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
     }
 
     /* no double rule where an item meets the next group heading */
@@ -833,8 +901,11 @@
 
       <div class="item">
         <div class="item-header">
-          <span class="item-title">GB Energy Code Modification Explorer</span>
-          <span class="item-date">Independent project</span>
+          <span class="item-title">
+            <a href="regs/">GB Energy Code Modification Explorer</a>
+            <a class="demo-go" href="regs/">Open demo &rarr;</a>
+          </span>
+          <span class="badge badge-independent">Independent project</span>
         </div>
         <p>
           An LLM-based tool for exploring and analysing electricity-industry code modifications in Great Britain.
@@ -845,18 +916,17 @@
           <dt>Approach</dt>
           <dd>The tool uses language models to help interpret modification proposals, identify their main themes and organise relevant information. It is built as a classifier rather than a chatbot: the model answers inside a fixed schema, and a fourth label refers an item to a human instead of guessing. It is an experiment in applying retrieval and language-model techniques to a large body of regulatory and technical documentation.</dd>
         </dl>
-        <div class="links-line">
-          <a href="regs/">Open the demo &rarr;</a>
-          <span class="sep">&middot;</span>
-          <span class="links-note">open any item for the prompt, the tool call, the structured answer and what the guardrails did with it</span>
-        </div>
-        <div class="stack-line">Python &middot; Anthropic SDK &middot; Structured Outputs &middot; Prompt Caching &middot; Tool Use &middot; Batches API &middot; Evals</div>
+        <p class="links-note">In the demo: open any item for the prompt, the tool call, the structured answer and what the guardrails did with it.</p>
+        <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; Anthropic SDK &middot; Structured Outputs &middot; Prompt Caching &middot; Tool Use &middot; Batches API &middot; Evals</div>
       </div>
 
       <div class="item">
         <div class="item-header">
-          <span class="item-title">EV &amp; V2X Optimisation</span>
-          <span class="item-date">OVO Energy &middot; Value Team</span>
+          <span class="item-title">
+            <a href="v2x/">EV &amp; V2X Optimisation</a>
+            <a class="demo-go" href="v2x/">Open demo &rarr;</a>
+          </span>
+          <span class="badge badge-work">OVO Energy &middot; Value Team</span>
         </div>
         <p>
           An optimisation model exploring how electric vehicles can provide flexibility to the energy system while meeting individual mobility requirements.
@@ -867,18 +937,17 @@
           <dt>Approach</dt>
           <dd>The model considers charging behaviour, vehicle availability, energy requirements and electricity prices to investigate different charging and vehicle-to-grid strategies. A half-hourly mixed-integer linear program, solved in the browser. The figures it produces are modelled outcomes under the assumptions you set, not realised commercial value.</dd>
         </dl>
-        <div class="links-line">
-          <a href="v2x/">Open the demo &rarr;</a>
-          <span class="sep">&middot;</span>
-          <span class="links-note">change the tariff, battery or driver behaviour and the dispatch re-solves</span>
-        </div>
-        <div class="stack-line">Python &middot; PuLP / CBC &middot; MILP &middot; pandas &middot; Docker &middot; Terraform &middot; GCP &middot; GitHub Actions</div>
+        <p class="links-note">In the demo: change the tariff, battery or driver behaviour and the dispatch re-solves.</p>
+        <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; PuLP / CBC &middot; MILP &middot; pandas &middot; Docker &middot; Terraform &middot; GCP &middot; GitHub Actions</div>
       </div>
 
       <div class="item">
         <div class="item-header">
-          <span class="item-title">Negative Electricity Prices in Germany</span>
-          <span class="item-date">Independent project</span>
+          <span class="item-title">
+            <a href="de/">Negative Electricity Prices in Germany</a>
+            <a class="demo-go" href="de/">Open demo &rarr;</a>
+          </span>
+          <span class="badge badge-independent">Independent project</span>
         </div>
         <p>
           An exploration of negative electricity prices in the German electricity market.
@@ -889,34 +958,30 @@
           <dt>Approach</dt>
           <dd>The project examines periods when wholesale electricity prices fall below zero, looking at the relationship between renewable generation, electricity demand and market conditions. Interactive analysis helps illustrate how these conditions influence price formation and the wider electricity system.</dd>
         </dl>
-        <div class="links-line">
-          <a href="de/">Open the demo &rarr;</a>
-          <span class="sep">&middot;</span>
-          <span class="links-note">calendar heatmap, hourly detail, and how the price behaves as renewables rise past 80% of demand</span>
-        </div>
-        <div class="stack-line">Python &middot; pandas &middot; ENTSO-E &middot; Time-Series Analysis &middot; SVG Dataviz</div>
+        <p class="links-note">In the demo: calendar heatmap, hourly detail, and how the price behaves as renewables rise past 80% of demand.</p>
+        <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; pandas &middot; ENTSO-E &middot; Time-Series Analysis &middot; SVG Dataviz</div>
       </div>
 
       <h2 class="group-heading">Code &amp; further work</h2>
 
       <div class="item">
         <div class="item-header">
-          <span class="item-title">V2G Charging Hub Optimiser</span>
-          <span class="item-date">Independent project</span>
+          <span class="item-title">
+            <a href="https://github.com/srirambadri/Energy/tree/main/V2G_Optimiser" target="_blank" rel="noopener">V2G Charging Hub Optimiser</a>
+            <a class="demo-go" href="https://github.com/srirambadri/Energy/tree/main/V2G_Optimiser" target="_blank" rel="noopener">View code &rarr;</a>
+          </span>
+          <span class="badge badge-independent">Independent project</span>
         </div>
         <p>
           An EV charging hub modelled as a smart microgrid: rooftop PV, battery storage, a grid connection and a fleet with its own arrival times. The MILP minimises lifetime cost subject to every vehicle leaving charged.
         </p>
-        <div class="links-line">
-          <a href="https://github.com/srirambadri/Energy/tree/main/V2G_Optimiser" target="_blank" rel="noopener">Code and results on GitHub &rarr;</a>
-        </div>
-        <div class="stack-line">Python &middot; MILP &middot; PuLP &middot; SMARD &middot; PV &amp; BESS Integration</div>
+        <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; MILP &middot; PuLP &middot; SMARD &middot; PV &amp; BESS Integration</div>
       </div>
 
       <div class="item">
         <div class="item-header">
           <span class="item-title">European Power Market Forecasting &amp; Anomaly Detection</span>
-          <span class="item-date">FH Aachen</span>
+          <span class="badge badge-work">FH Aachen</span>
         </div>
         <p>
           Demand forecasting over SMARD and ENTSO-E market feeds joined to weather data, and streaming anomaly detection to catch sensor data going bad before it reached the models.
@@ -926,7 +991,7 @@
           <span class="sep">&middot;</span>
           <a href="https://github.com/srirambadri/Energy/tree/main/Analysis_ENTSO_E" target="_blank" rel="noopener">ENTSO-E analysis &rarr;</a>
         </div>
-        <div class="stack-line">Python &middot; TimescaleDB &middot; Databricks &middot; AWS &middot; Time-Series Forecasting</div>
+        <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; TimescaleDB &middot; Databricks &middot; AWS &middot; Time-Series Forecasting</div>
       </div>
     </section>
 
