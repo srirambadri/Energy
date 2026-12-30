@@ -862,7 +862,7 @@
       </p>
 
       <p>
-        That&rsquo;s a question I keep coming back to in my work. I spend much of my time building forecasting models, exploring energy markets and finding ways to turn complex data into something useful. I&rsquo;m particularly interested in energy flexibility, electricity markets, forecasting and the changing relationship between consumers and the grid.
+        That&rsquo;s a question I keep coming back to in my work. I spend much of my time building forecasting models, working with trading and retail teams on energy markets, and turning messy customer, asset, and market data into decisions that hold up in production. I&rsquo;m particularly interested in energy retail, forecasting, flexibility, and how machine learning and LLMs can be embedded cleanly into real operational workflows.
       </p>
 
       <p>
@@ -906,7 +906,7 @@
           <dt>02 &middot; Approach</dt>
           <dd>Only the published fields are extracted into a fixed schema: code, title, proposer, date raised, summary, governance path and status. The policy lives in a written rubric rather than in the code, and the prompt is generated from it, so changing the policy means editing one file. The model returns a validated structure &mdash; one of four labels, the rubric clause it relied on, and a verbatim quote from the text it was given &mdash; and if that quote cannot be found character for character in what was sent, the answer is downgraded to <em>abstain</em>. Nothing is forecast here; it is a classification problem, and the fourth label exists because missing an urgent item costs far more than escalating one unnecessarily.</dd>
           <dt class="dt-result">03 &middot; Results &amp; Demo</dt>
-          <dd>Scored on recall of urgent items rather than accuracy, and compared against simple baselines before being believed &mdash; on this distribution, always answering &ldquo;none&rdquo; is already 57% accurate and catches nothing. The demo runs the pipeline over fifteen register items and opens up each decision: the prompt, the structured answer, the rubric clause and the quote it rests on, and what the guard did when an answer could not be traced back to the source.</dd>
+          <dd>Scored on recall of urgent items rather than accuracy, and compared against simple baselines before being believed &mdash; on this distribution, always answering &ldquo;none&rdquo; is already 57% accurate and catches nothing. The demo runs the pipeline over fifteen register items and opens up each decision: the prompt, the structured answer, the rubric clause and the quote it rests on, and what the guard did when an answer could not be traced back to the source. Built as a rapid proof-of-concept to show how an LLM classification step can be safely embedded into a weekly operational review queue.</dd>
         </dl>
         <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; Anthropic SDK &middot; Structured Outputs &middot; Prompt Caching &middot; Batches API &middot; scikit-learn &middot; Evals</div>
       </div>
@@ -1023,6 +1023,9 @@
       <p>
         My experience includes developing forecasting and optimisation models, building automated data workflows and analysing the behaviour of energy systems. I have worked on problems ranging from building energy performance and electric vehicle charging to electricity market forecasting and energy retail analytics.
       </p>
+      <p>
+        Alongside hands-on modelling, I work closely with commercial, trading, and engineering teams to scope ambiguous problems, validate ideas quickly through prototypes, and move models cleanly into production. I also enjoy mentoring analysts and helping teams adopt more automated, version-controlled workflows.
+      </p>
 
       <h2>Career timeline</h2>
       <div class="item">
@@ -1051,21 +1054,28 @@
           <div class="skill-group">
             <div class="skill-group-label">Programming &amp; Data Analysis</div>
             <div class="chips">
-              <span class="chip key">Python</span><span class="chip key">SQL</span><span class="chip">C++</span><span class="chip">Pandas</span><span class="chip">NumPy</span><span class="chip">SciPy</span><span class="chip">BigQuery</span><span class="chip">TimescaleDB</span><span class="chip">PostgreSQL</span>
+              <span class="chip key">Python</span><span class="chip">Pandas</span><span class="chip">NumPy</span><span class="chip">SciPy</span><span class="chip key">SQL</span><span class="chip">C++</span>
             </div>
           </div>
 
           <div class="skill-group">
             <div class="skill-group-label">Data Science &amp; Modelling</div>
             <div class="chips">
-              <span class="chip key">Time-series forecasting</span><span class="chip">Predictive modelling</span><span class="chip">Anomaly detection</span><span class="chip">Statistical analysis</span><span class="chip key">Mathematical optimisation (MILP)</span>
+              <span class="chip key">Time-Series Forecasting</span><span class="chip key">MILP Optimisation</span><span class="chip">Regression</span><span class="chip">Classification</span><span class="chip">Clustering</span><span class="chip">Anomaly Detection</span><span class="chip key">NLP / LLMs</span><span class="chip">Structured Outputs</span><span class="chip">RAG</span><span class="chip">Evals</span><span class="chip">scikit-learn</span><span class="chip">XGBoost</span><span class="chip">LightGBM</span><span class="chip">TensorFlow</span><span class="chip">PyTorch</span><span class="chip">DARTS</span><span class="chip">Nixtla</span>
             </div>
           </div>
 
           <div class="skill-group">
             <div class="skill-group-label">Cloud &amp; Data Engineering</div>
             <div class="chips">
-              <span class="chip">Databricks</span><span class="chip">AWS</span><span class="chip">GCP</span><span class="chip">Automated data pipelines</span><span class="chip">API integrations</span><span class="chip">Data monitoring</span>
+              <span class="chip key">AWS Certified ML Engineer &ndash; Associate</span><span class="chip">Kinesis</span><span class="chip">Lambda</span><span class="chip">S3</span><span class="chip">Databricks</span><span class="chip key">GCP BigQuery</span><span class="chip">Dataform</span><span class="chip">TimescaleDB</span><span class="chip">PostgreSQL</span><span class="chip">MLOps</span><span class="chip">Git (branching &amp; pull requests)</span><span class="chip">Docker</span><span class="chip">Terraform</span><span class="chip">GitHub Actions</span>
+            </div>
+          </div>
+
+          <div class="skill-group">
+            <div class="skill-group-label">AI Tooling &amp; Visualisation</div>
+            <div class="chips">
+              <span class="chip key">Claude / Anthropic SDK</span><span class="chip">GitHub Copilot</span><span class="chip">Tableau</span><span class="chip">Looker</span><span class="chip">Grafana</span>
             </div>
           </div>
 
@@ -1073,13 +1083,6 @@
             <div class="skill-group-label">Energy Systems &amp; Markets</div>
             <div class="chips">
               <span class="chip key">GB &amp; European electricity markets</span><span class="chip">Energy retail</span><span class="chip">Wholesale market analysis</span><span class="chip key">Price Cap forecasting</span><span class="chip">Energy flexibility</span><span class="chip">EV charging</span><span class="chip">Building energy systems</span>
-            </div>
-          </div>
-
-          <div class="skill-group">
-            <div class="skill-group-label">Visualisation &amp; Reporting</div>
-            <div class="chips">
-              <span class="chip">Tableau</span><span class="chip">Looker</span><span class="chip">Grafana</span>
             </div>
           </div>
 
