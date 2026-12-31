@@ -629,16 +629,31 @@
       font-family: inherit;
     }
 
-    /* triage queue */
-    .pv-row rect { fill: var(--border); }
-    .pv-row .pv-u { fill: var(--link); }
-    .pv-row .pv-l { fill: var(--link); opacity: 0.45; }
-    .pv-row .pv-n { fill: var(--muted); opacity: 0.35; }
-    .pv-row .pv-a { fill: none; stroke: var(--link); stroke-width: 1.5; stroke-dasharray: 3 2; }
+    /* triage: prose in, structured answer out */
+    .pv-page { fill: var(--bg); stroke: var(--border); stroke-width: 1; }
+    .pv-prose { fill: var(--muted); font-size: 7.5px; font-family: inherit; }
+    .pv-quoted { fill: var(--text); }
+    .pv-hl { fill: var(--link); opacity: 0.16; }
+    .pv-flow { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; }
+    .pv-key { fill: var(--muted); font-size: 8px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .pv-quote { fill: var(--text); font-size: 7.5px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .pv-pill { fill: none; stroke: var(--link); stroke-width: 1; }
+    .pv-val {
+      fill: var(--link);
+      font-size: 8px;
+      font-weight: 600;
+      text-anchor: middle;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+    }
 
-    /* dispatch bars */
-    .pv-bar rect { fill: var(--muted); opacity: 0.45; }
-    .pv-bar.pv-out rect { fill: var(--link); opacity: 0.75; }
+    /* v2x: state of charge between its constraints */
+    .pv-bound { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+    .pv-target { stroke: var(--link); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.7; }
+    .pv-departure { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; }
+    .pv-infeasible { fill: var(--muted); opacity: 0.12; }
+    .pv-soc { fill: none; stroke: var(--link); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .pv-dot { fill: var(--link); }
+    .pv-cap.pv-left { text-anchor: start; }
 
     @media (max-width: 640px) {
       .proj-body {
@@ -982,13 +997,23 @@
           <span class="badge badge-independent">Personal</span>
         </div>
         <div class="proj-body">
-          <a class="preview-link" href="regs/" tabindex="-1" aria-hidden="true"><svg class="preview" viewBox="0 0 200 104" role="img" aria-label="A triage queue: items sorted into urgent, later and none, with one abstention">
-  <g class="pv-row">
-    <rect x="4" y="6" width="152" height="13" rx="3"/><rect class="pv-u" x="160" y="6" width="36" height="13" rx="3"/>
-    <rect x="4" y="24" width="152" height="13" rx="3"/><rect class="pv-u" x="160" y="24" width="36" height="13" rx="3"/>
-    <rect x="4" y="42" width="152" height="13" rx="3"/><rect class="pv-l" x="160" y="42" width="36" height="13" rx="3"/>
-    <rect x="4" y="60" width="152" height="13" rx="3"/><rect class="pv-n" x="160" y="60" width="36" height="13" rx="3"/>
-    <rect x="4" y="78" width="152" height="13" rx="3"/><rect class="pv-a" x="160" y="78" width="36" height="13" rx="3"/>
+          <a class="preview-link" href="regs/" tabindex="-1" aria-hidden="true"><svg class="preview" viewBox="0 0 200 104" role="img" aria-label="Register prose with the deciding phrase highlighted, and the structured answer it produces: label urgent, evidence fixed BSUoS tariff">
+  <g class="pv-doc">
+    <rect class="pv-page" x="4" y="4" width="192" height="46" rx="4"/>
+    <text class="pv-prose" x="11" y="17">The modification would move the setting</text>
+    <text class="pv-prose" x="11" y="31">of the</text>
+    <rect class="pv-hl" x="36" y="22" width="89" height="12" rx="2"/>
+    <text class="pv-prose pv-quoted" x="40" y="31">fixed BSUoS tariff</text>
+    <text class="pv-prose" x="11" y="45">from twelve to six months.</text>
+  </g>
+  <path class="pv-flow" d="M100,52 L100,61"/>
+  <g class="pv-out-block">
+    <rect class="pv-page" x="4" y="63" width="192" height="37" rx="4"/>
+    <text class="pv-key" x="11" y="77">label</text>
+    <rect class="pv-pill" x="46" y="68" width="38" height="12" rx="3"/>
+    <text class="pv-val" x="65" y="77">urgent</text>
+    <text class="pv-key" x="11" y="93">evidence</text>
+    <text class="pv-quote" x="54" y="93">&ldquo;fixed BSUoS tariff&rdquo;</text>
   </g>
 </svg></a>
           <div class="proj-text">
@@ -1015,19 +1040,18 @@
           <span class="badge badge-work">OVO Energy &middot; Value Team</span>
         </div>
         <div class="proj-body">
-          <a class="preview-link" href="v2x/" tabindex="-1" aria-hidden="true"><svg class="preview" viewBox="0 0 200 104" role="img" aria-label="Schematic dispatch: charging overnight when the price is low, discharging into the evening peak">
-  <line class="pv-axis" x1="4" y1="56" x2="196" y2="56"/>
-  <g class="pv-bar">
-    <rect x="8" y="56" width="7" height="22" rx="1.5"/><rect x="19" y="56" width="7" height="26" rx="1.5"/>
-    <rect x="30" y="56" width="7" height="28" rx="1.5"/><rect x="41" y="56" width="7" height="24" rx="1.5"/>
-    <rect x="52" y="56" width="7" height="14" rx="1.5"/>
-  </g>
-  <g class="pv-bar pv-out">
-    <rect x="118" y="38" width="7" height="18" rx="1.5"/><rect x="129" y="30" width="7" height="26" rx="1.5"/>
-    <rect x="140" y="26" width="7" height="30" rx="1.5"/><rect x="151" y="34" width="7" height="22" rx="1.5"/>
-    <rect x="162" y="44" width="7" height="12" rx="1.5"/>
-  </g>
-  <path class="pv-line" d="M4,44 L30,47 L56,49 L82,40 L108,28 L134,14 L160,20 L196,34"/>
+          <a class="preview-link" href="v2x/" tabindex="-1" aria-hidden="true"><svg class="preview" viewBox="0 0 200 104" role="img" aria-label="Battery state of charge solved between a reserve floor and a target by departure, discharging into the evening peak and recharging overnight">
+  <line class="pv-bound" x1="4" y1="18" x2="196" y2="18"/>
+  <line class="pv-target" x1="4" y1="31" x2="196" y2="31"/>
+  <line class="pv-bound" x1="4" y1="84" x2="196" y2="84"/>
+  <rect class="pv-infeasible" x="4" y="84" width="192" height="14"/>
+  <line class="pv-departure" x1="168" y1="10" x2="168" y2="98"/>
+  <path class="pv-soc" d="M6,57 L30,59 L48,66 L62,78 L80,79 L95,75 L120,57 L145,42 L168,31 L196,31"/>
+  <circle class="pv-dot" cx="168" cy="31" r="3"/>
+  <text class="pv-cap pv-left" x="7" y="14">capacity</text>
+  <text class="pv-cap pv-left" x="7" y="41">target</text>
+  <text class="pv-cap pv-left" x="7" y="95">reserve</text>
+  <text class="pv-cap" x="168" y="10">departure</text>
 </svg></a>
           <div class="proj-text">
             <p class="proj-lead">A half-hourly optimiser for what a bidirectional EV is worth to a household, beyond what smart charging already delivers.</p>
