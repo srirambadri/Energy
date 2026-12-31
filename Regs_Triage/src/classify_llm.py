@@ -28,6 +28,7 @@ from anthropic.types.messages.batch_create_params import Request
 from pydantic import BaseModel, Field
 
 from .records import ABSTAIN, LABELS, SEVERITY, Prediction, Record
+from .retrieve import PrecedentIndex, exemplar_block
 
 MODEL = "claude-opus-5"
 RUBRIC = Path(__file__).resolve().parent.parent / "rubric.md"
@@ -77,6 +78,19 @@ def system_prompt() -> list[dict]:
     ]
 
 
+def user_turn(record: Record, index: PrecedentIndex | None, k: int) -> str:
+    """The per-record half of the prompt: retrieved precedent, then the item.
+
+    Everything volatile lives here and nothing volatile lives in
+    `system_prompt()`. That split is what keeps the rubric prefix cacheable
+    while still letting each call carry context chosen for it.
+    """
+    if index is None or k <= 0:
+        return record.as_prompt_block()
+    hits = index.search(record, k=k)
+    return exemplar_block(hits) + record.as_prompt_block()
+
+
 def _ground(record: Record, triage: Triage) -> Prediction:
     """Accept the decision only if it is traceable. Otherwise abstain.
 
@@ -89,6 +103,10 @@ def _ground(record: Record, triage: Triage) -> Prediction:
     reason = triage.clause
 
     if label != ABSTAIN:
+        # Deliberately the record alone, never the retrieved precedent. A past
+        # decision may inform this one; it may not be the evidence for it, or
+        # the agent would be free to justify a label by quoting a different
+        # modification entirely.
         source = record.as_prompt_block()
         if not triage.evidence.strip():
             label, reason = ABSTAIN, "no evidence span returned"
@@ -119,12 +137,18 @@ def _ground(record: Record, triage: Triage) -> Prediction:
 class LlmClassifier:
     """One record, one call. Use `batch()` for the nightly sweep."""
 
-    name = f"llm:{MODEL}"
-
-    def __init__(self, client: anthropic.Anthropic | None = None, effort: str = "high"):
+    def __init__(self, client: anthropic.Anthropic | None = None, effort: str = "high",
+                 index: PrecedentIndex | None = None, k: int = 3):
         self.client = client or anthropic.Anthropic()
         self.effort = effort
+        self.index = index          # None => zero-shot, which is the A/B control
+        self.k = k
         self.usage: list[anthropic.types.Usage] = []
+
+    @property
+    def name(self) -> str:  # noqa: D401 - overrides the class attribute
+        suffix = f"+rag{self.k}" if self.index else ""
+        return f"llm:{MODEL}{suffix}"
 
     def predict(self, records: list[Record]) -> list[Prediction]:
         return [self.predict_one(r) for r in records]
@@ -134,7 +158,7 @@ class LlmClassifier:
             model=MODEL,
             max_tokens=2048,
             system=system_prompt(),
-            messages=[{"role": "user", "content": record.as_prompt_block()}],
+            messages=[{"role": "user", "content": user_turn(record, self.index, self.k)}],
             output_format=Triage,
             output_config={"effort": self.effort},
         )
@@ -156,7 +180,7 @@ class LlmClassifier:
                         model=MODEL,
                         max_tokens=2048,
                         system=system_prompt(),
-                        messages=[{"role": "user", "content": r.as_prompt_block()}],
+                        messages=[{"role": "user", "content": user_turn(r, self.index, self.k)}],
                         output_config={
                             "effort": self.effort,
                             "format": {

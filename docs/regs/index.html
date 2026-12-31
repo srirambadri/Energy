@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Regulatory Triage Agent · Sriram Badri</title>
-<meta name="description" content="An LLM agent that reads the GB code-modification registers the way a price-cap analyst would — structured output, evidence grounding, and a fourth label for 'a human should look at this'." />
+<meta name="description" content="An LLM agent that reads the GB code-modification registers'." />
 <style>
 :root{
   --bg:#ffffff; --text:#1f2937; --muted:#6b7280; --border:#e5e7eb;
@@ -194,7 +194,7 @@ footer{margin-top:60px;padding:24px 0 48px;border-top:1px solid var(--border);
 
 <div class="prose">
   <h1>Regulatory triage agent</h1>
-  <p class="subtitle">An LLM reading the GB code-modification registers the way a price-cap analyst would &mdash; and showing its working.</p>
+  <p class="subtitle">An LLM reading the GB code-modification registers.</p>
 
   <p>Six industry bodies publish modifications and consultations against the GB energy codes, and
     Ofgem publishes on top of them. Most weeks that is a few dozen items. Almost all of it is
@@ -306,6 +306,71 @@ prediction = ground(record, response.parsed_output)</pre>
       ordering rule the prompt states explicitly, because it is the failure a keyword model makes
       every time &mdash; <code>CMP433</code> above is about BSUoS and still correctly closed.</span>
   </div>
+</div>
+
+<div class="prose">
+  <h2>Where retrieval belongs, and where it doesn&rsquo;t</h2>
+
+  <p>The obvious place to put retrieval in a system like this is over the rubric &mdash; fetch the
+    clauses that look relevant, send those instead of the whole policy. It is the wrong place, for
+    three reasons that are worth stating because they generalise.</p>
+
+  <p>The rubric is the <em>cached prefix</em>. Per-record clauses would make it vary, and every
+    call would pay full input price rather than a cache read &mdash; a tenfold difference on the
+    bulk of the tokens. The rubric is also a <em>whole policy</em>: the four labels are mutually
+    exclusive and carry override rules across each other, so deciding <code>urgent</code> against
+    <code>later</code> needs both definitions present. Top-k clauses hand the model a subset and
+    ask it to apply an exclusion rule it never saw. And the guard
+    <em>cannot see a clause miss</em>: evidence is checked against the record, so a wrong clause
+    produces a confident wrong label carrying a perfectly valid quote.</p>
+
+  <p>The place retrieval does belong is <strong>precedent</strong> &mdash; the decisions already
+    made. The first question a reviewer asks is what happened to the last one of these, and a
+    triage queue is only credible if it is consistent with its own history. That corpus goes in
+    the user turn, so the cached prefix stays frozen, and it is explicitly framed as context the
+    model may reason from but may not quote. The boundary is mechanical, not a request:
+    <code>_ground()</code> still checks the quoted span against the record alone, so a label
+    justified with a sentence lifted from a retrieved precedent is thrown away.</p>
+
+  <pre class="json"><span class="k">system</span>  instructions + rubric          <span class="k">frozen, cached 1h</span>
+<span class="k">user</span>    retrieved precedent (top-k)    <span class="k">varies per record</span>
+        the item under review          <span class="k">the only quotable source</span></pre>
+
+  <h2>Does the retrieval earn its place?</h2>
+
+  <p>Retrieval is scored before the model sees it, because a retrieval-augmented classifier has
+    two ways to be wrong &mdash; the useful neighbour never arrived, or it arrived and was ignored
+    &mdash; and conflating them is how people end up tuning a prompt to fix an index. Every record
+    queries a corpus that excludes itself; the bar is the class prior, because context that agrees
+    with the answer less often than guessing the majority class is worse than no context.</p>
+</div>
+
+<table>
+  <thead><tr><th>Retriever</th><th class="num">Label match@3</th><th class="num">Top-1 match</th><th class="num">Class prior</th></tr></thead>
+  <tbody>
+    <tr><td>BM25, title + summary</td><td class="num">37.8%</td><td class="num">33.3%</td><td class="num">53.3%</td></tr>
+    <tr><td>BM25, status weighted &times;1</td><td class="num">37.8%</td><td class="num">46.7%</td><td class="num">53.3%</td></tr>
+    <tr><td>BM25, status weighted &times;3</td><td class="num">40.0%</td><td class="num">40.0%</td><td class="num">53.3%</td></tr>
+  </tbody>
+</table>
+
+<div class="prose">
+  <p>It loses. So the classifier ships with retrieval off and zero-shot as the default, and the
+    index is a flag rather than a dependency.</p>
+
+  <p>The cause is the corpus, not the retriever. Fifteen records spread across thirteen governance
+    statuses means there is rarely a previous one of these to find. The diagnosis came out of the
+    failure list: pure text matching kept pulling the same subject at the wrong stage &mdash;
+    <code>P478</code> (Assessment, <code>urgent</code>) retrieving <code>UNC0908</code>
+    (Modification panel, <code>none</code>) as its strongest match anywhere in the set. That is the
+    rubric&rsquo;s own ordering rule being violated by the index, so status was weighted into the
+    query, which lifted top-1 agreement from 33% to 47% without rescuing the overall number.
+    Precedent that is not in the corpus cannot be retrieved from it.</p>
+
+  <p class="note">Run it yourself: <code>python -m Regs_Triage.src.eval_retrieval</code>. No key, no
+    network, no model call. The number to beat is the class prior printed beside the result &mdash;
+    re-run it once the register has a few hundred decided items behind it, which is the condition
+    under which this turns on.</p>
 </div>
 
 <div class="prose">

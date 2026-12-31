@@ -97,6 +97,73 @@ def evaluate(predictions: list[Prediction], labels: dict[str, str],
     )
 
 
+@dataclass
+class RetrievalReport:
+    """Retrieval scored on its own, before anything is credited to the model.
+
+    A retrieval-augmented classifier has two ways to be wrong and they need
+    separating: the passage never arrived, or it arrived and the model ignored
+    it. End-task accuracy alone cannot tell those apart, so the first number
+    here is about the neighbourhood the retriever returns, not about labels the
+    model produced.
+    """
+
+    k: int
+    n: int
+    label_match_at_k: float      # share of retrieved precedents sharing the gold label
+    top1_match: float            # share of queries whose nearest precedent matches
+    any_match_at_k: float        # share with at least one same-label precedent
+    empty: int                   # queries that retrieved nothing at all
+    baseline_prior: float        # what the majority class alone would give you
+
+    def summary(self) -> str:
+        lift = self.label_match_at_k - self.baseline_prior
+        return "\n".join([
+            f"retrieval @k={self.k}  (n={self.n})",
+            f"  label match@k     {self.label_match_at_k:6.1%}   <- the metric that matters",
+            f"  top-1 match       {self.top1_match:6.1%}",
+            f"  any match@k       {self.any_match_at_k:6.1%}",
+            f"  class prior       {self.baseline_prior:6.1%}   (majority label share)",
+            f"  lift over prior   {lift:+6.1%}",
+            f"  empty retrievals  {self.empty:6d}",
+        ])
+
+
+def evaluate_retrieval(index, records: list[Record], labels: dict[str, str],
+                       k: int = 3) -> RetrievalReport:
+    """Leave-one-out: every record queries a corpus that excludes itself.
+
+    Without the exclusion each item retrieves its own decision and scores 100%,
+    which measures nothing except that the index can find what it was given.
+    """
+    matches, top1, any_match, empty = [], 0, 0, 0
+    for record in records:
+        gold = labels.get(record.uid)
+        if gold is None:
+            continue
+        hits = index.search(record, k=k, exclude_uid=record.uid)
+        if not hits:
+            empty += 1
+            continue
+        hit_labels = [p.label for p, _ in hits]
+        matches.extend(1 if lab == gold else 0 for lab in hit_labels)
+        top1 += int(hit_labels[0] == gold)
+        any_match += int(gold in hit_labels)
+
+    n = sum(1 for r in records if r.uid in labels)
+    prior = (Counter(labels[r.uid] for r in records if r.uid in labels)
+             .most_common(1)[0][1] / n) if n else 0.0
+    return RetrievalReport(
+        k=k,
+        n=n,
+        label_match_at_k=round(sum(matches) / len(matches), 4) if matches else 0.0,
+        top1_match=round(top1 / n, 4) if n else 0.0,
+        any_match_at_k=round(any_match / n, 4) if n else 0.0,
+        empty=empty,
+        baseline_prior=round(prior, 4),
+    )
+
+
 def cross_validate(builder, records: list[Record], labels: dict[str, str],
                    folds: int = 5, seed: int = 7) -> Report:
     """Stratified k-fold, so a 20-item class does not vanish from a fold."""
