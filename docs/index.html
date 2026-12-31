@@ -567,6 +567,90 @@
       margin-bottom: 22px;
     }
 
+    /* Demo cards: preview on the left, text beside it */
+    .proj-body {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      margin-top: 12px;
+    }
+
+    .proj-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .proj-lead {
+      margin: 0 0 4px 0;
+    }
+
+    .preview-link {
+      flex: 0 0 204px;
+      display: block;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+      /* the preview is decoration for a link the title already provides */
+      line-height: 0;
+    }
+
+    .preview-link:hover {
+      border-color: var(--link);
+    }
+
+    .preview {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* shared preview ink */
+    .pv-line {
+      fill: none;
+      stroke: var(--link);
+      stroke-width: 2;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+
+    .pv-zero, .pv-axis {
+      stroke: var(--muted);
+      stroke-width: 1;
+    }
+
+    .pv-zero { stroke-dasharray: 3 3; }
+    .pv-neg { fill: var(--link); opacity: 0.18; }
+
+    .pv-cap {
+      fill: var(--muted);
+      font-size: 9px;
+      text-anchor: middle;
+      font-family: inherit;
+    }
+
+    /* triage queue */
+    .pv-row rect { fill: var(--border); }
+    .pv-row .pv-u { fill: var(--link); }
+    .pv-row .pv-l { fill: var(--link); opacity: 0.45; }
+    .pv-row .pv-n { fill: var(--muted); opacity: 0.35; }
+    .pv-row .pv-a { fill: none; stroke: var(--link); stroke-width: 1.5; stroke-dasharray: 3 2; }
+
+    /* dispatch bars */
+    .pv-bar rect { fill: var(--muted); opacity: 0.45; }
+    .pv-bar.pv-out rect { fill: var(--link); opacity: 0.75; }
+
+    @media (max-width: 640px) {
+      .proj-body {
+        flex-direction: column;
+        gap: 14px;
+      }
+      .preview-link {
+        flex: none;
+        width: 100%;
+      }
+    }
+
     /* Problem / Approach — stacked label above its text */
     .proj-meta {
       margin: 14px 0 0 0;
@@ -897,17 +981,28 @@
           </span>
           <span class="badge badge-independent">Personal</span>
         </div>
-        <p>
-          An LLM that triages the GB code-modification registers into a review queue, and shows its working.
-        </p>
-        <dl class="proj-meta">
-          <dt>01 &middot; Problem</dt>
-          <dd>Six industry bodies publish modifications against the GB energy codes, and Ofgem publishes on top of them &mdash; a few dozen items most weeks. Almost none of it matters to any given supplier, but a handful moves a cost you forecast and a smaller handful carries a deadline. Someone still has to read all of it to find that handful.</dd>
-          <dt>02 &middot; Approach</dt>
-          <dd>Only the published fields are extracted into a fixed schema: code, title, proposer, date raised, summary, governance path and status. The policy lives in a written rubric rather than in the code, and the prompt is generated from it, so changing the policy means editing one file. The model returns a validated structure &mdash; one of four labels, the rubric clause it relied on, and a verbatim quote from the text it was given &mdash; and if that quote cannot be found character for character in what was sent, the answer is downgraded to <em>abstain</em>. Nothing is forecast here; it is a classification problem, and the fourth label exists because missing an urgent item costs far more than escalating one unnecessarily. The prompt is split deliberately: the rubric is a frozen prefix cached for an hour, while the per-record turn carries retrieved precedent &mdash; past decisions, fetched by BM25, offered as context the model may reason from but may not quote.</dd>
-          <dt class="dt-result">03 &middot; Results &amp; Demo</dt>
-          <dd>Scored on recall of urgent items rather than accuracy, and compared against simple baselines before being believed &mdash; on this distribution, always answering &ldquo;none&rdquo; is already 57% accurate and catches nothing. The demo runs the pipeline over fifteen register items and opens up each decision: the prompt, the structured answer, the rubric clause and the quote it rests on, and what the guard did when an answer could not be traced back to the source. The retrieval is scored separately, before the model sees it, and on this corpus it loses to the class prior &mdash; 38% label agreement against 53% &mdash; so it ships switched off rather than shipped because it is fashionable. Built as a rapid proof-of-concept to show how an LLM classification step can be safely embedded into a weekly operational review queue.</dd>
-        </dl>
+        <div class="proj-body">
+          <a class="preview-link" href="regs/" tabindex="-1" aria-hidden="true"><svg class="preview" viewBox="0 0 200 104" role="img" aria-label="A triage queue: items sorted into urgent, later and none, with one abstention">
+  <g class="pv-row">
+    <rect x="4" y="6" width="152" height="13" rx="3"/><rect class="pv-u" x="160" y="6" width="36" height="13" rx="3"/>
+    <rect x="4" y="24" width="152" height="13" rx="3"/><rect class="pv-u" x="160" y="24" width="36" height="13" rx="3"/>
+    <rect x="4" y="42" width="152" height="13" rx="3"/><rect class="pv-l" x="160" y="42" width="36" height="13" rx="3"/>
+    <rect x="4" y="60" width="152" height="13" rx="3"/><rect class="pv-n" x="160" y="60" width="36" height="13" rx="3"/>
+    <rect x="4" y="78" width="152" height="13" rx="3"/><rect class="pv-a" x="160" y="78" width="36" height="13" rx="3"/>
+  </g>
+</svg></a>
+          <div class="proj-text">
+            <p class="proj-lead">An LLM that triages the GB code-modification registers into a review queue, and shows its working.</p>
+            <dl class="proj-meta">
+              <dt>01 &middot; Problem</dt>
+              <dd>Six bodies publish against the GB energy codes &mdash; dozens of items a week. Almost none matter to a given supplier; a handful move a cost you forecast, and some of those carry a deadline.</dd>
+              <dt>02 &middot; Approach</dt>
+              <dd>Published fields only, into a fixed schema. The policy is a markdown rubric that generates the prompt, so changing it means editing prose. The model must quote its evidence verbatim or the label is thrown away.</dd>
+              <dt class="dt-result">03 &middot; Results &amp; Demo</dt>
+              <dd>Scored on urgent recall, not accuracy &mdash; always answering &ldquo;none&rdquo; is already 57% accurate and catches nothing. Retrieval was built, measured separately, and left switched off because it lost to the class prior.</dd>
+            </dl>
+          </div>
+        </div>
         <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; Anthropic SDK &middot; Structured Outputs &middot; Prompt Caching &middot; Batches API &middot; BM25 Retrieval &middot; scikit-learn &middot; Evals</div>
       </div>
 
@@ -919,17 +1014,33 @@
           </span>
           <span class="badge badge-work">OVO Energy &middot; Value Team</span>
         </div>
-        <p>
-          A half-hourly optimiser for what a bidirectional EV is worth to a household, beyond what ordinary smart charging already delivers.
-        </p>
-        <dl class="proj-meta">
-          <dt>01 &middot; Problem</dt>
-          <dd>V2X kept being discussed in kilowatts when the business needed pounds &mdash; and specifically how many pounds <em>beyond</em> what smart charging already delivers, which is the only number that justifies the extra hardware.</dd>
-          <dt>02 &middot; Approach</dt>
-          <dd>One household-day is treated as a cost minimisation over 48 settlement periods. Inputs are the import and export tariff, a half-hourly home demand shape, battery capacity, charge and discharge limits and round-trip efficiency. The driver is the hard constraint: the battery has to reach its target state of charge by the ready-by time and hold it until the car is unplugged. The same model is then solved four times with different flows switched off &mdash; unmanaged, V1G, V2H, V2G &mdash; so each value stream is separated rather than bundled together. No forecasting is involved: prices and demand go in as inputs, so the question is dispatch, not prediction.</dd>
-          <dt class="dt-result">03 &middot; Results &amp; Demo</dt>
-          <dd>The full sweep covers 577,368 driver and vehicle configurations &mdash; modelled combinations, not customers or deployed vehicles. The tariff turns out to be the input that decides whether bidirectional charging is worth anything at all: on a flat rate there is little to arbitrage, while a half-hourly dynamic tariff opens the spread the model trades against. The demo re-solves as you change the tariff, battery, demand shape or driver behaviour, and shows the dispatch and state of charge behind each result. Everything it reports is modelled potential value under the assumptions set, not realised savings.</dd>
-        </dl>
+        <div class="proj-body">
+          <a class="preview-link" href="v2x/" tabindex="-1" aria-hidden="true"><svg class="preview" viewBox="0 0 200 104" role="img" aria-label="Schematic dispatch: charging overnight when the price is low, discharging into the evening peak">
+  <line class="pv-axis" x1="4" y1="56" x2="196" y2="56"/>
+  <g class="pv-bar">
+    <rect x="8" y="56" width="7" height="22" rx="1.5"/><rect x="19" y="56" width="7" height="26" rx="1.5"/>
+    <rect x="30" y="56" width="7" height="28" rx="1.5"/><rect x="41" y="56" width="7" height="24" rx="1.5"/>
+    <rect x="52" y="56" width="7" height="14" rx="1.5"/>
+  </g>
+  <g class="pv-bar pv-out">
+    <rect x="118" y="38" width="7" height="18" rx="1.5"/><rect x="129" y="30" width="7" height="26" rx="1.5"/>
+    <rect x="140" y="26" width="7" height="30" rx="1.5"/><rect x="151" y="34" width="7" height="22" rx="1.5"/>
+    <rect x="162" y="44" width="7" height="12" rx="1.5"/>
+  </g>
+  <path class="pv-line" d="M4,44 L30,47 L56,49 L82,40 L108,28 L134,14 L160,20 L196,34"/>
+</svg></a>
+          <div class="proj-text">
+            <p class="proj-lead">A half-hourly optimiser for what a bidirectional EV is worth to a household, beyond what smart charging already delivers.</p>
+            <dl class="proj-meta">
+              <dt>01 &middot; Problem</dt>
+              <dd>V2X kept being discussed in kilowatts when the business needed pounds &mdash; and specifically how many pounds <em>beyond</em> smart charging, which is the only number that justifies the hardware.</dd>
+              <dt>02 &middot; Approach</dt>
+              <dd>One household-day as a cost minimisation over 48 settlement periods, with the driver as a hard constraint. Solved four times with different flows switched off, so each value stream is separated rather than bundled.</dd>
+              <dt class="dt-result">03 &middot; Results &amp; Demo</dt>
+              <dd>The tariff decides whether bidirectional charging is worth anything at all. Swept across 577,368 modelled configurations &mdash; potential value under stated assumptions, not realised savings.</dd>
+            </dl>
+          </div>
+        </div>
         <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; PuLP / CBC &middot; MILP &middot; pandas &middot; Docker &middot; Terraform &middot; GCP &middot; GitHub Actions</div>
       </div>
 
@@ -941,17 +1052,25 @@
           </span>
           <span class="badge badge-work">Research &middot; FH Aachen</span>
         </div>
-        <p>
-          An exploration of the 490 hours when German wholesale prices fell below zero in the 12 months to June 2025, down to a low of &minus;&euro;205/MWh.
-        </p>
-        <dl class="proj-meta">
-          <dt>01 &middot; Problem</dt>
-          <dd>Britain pays wind farms to switch off. Germany lets the price fall below zero instead, and whoever is willing to consume at that moment gets paid to do it. How often does that happen, how far does it go, and what does the grid look like when it does?</dd>
-          <dt>02 &middot; Approach</dt>
-          <dd>Hourly ENTSO-E data for the German bidding zone &mdash; day-ahead price, generation by technology and load &mdash; comes from the dataset behind a day-ahead price forecasting project built with DARTS, which paired ENTSO-E generation with OpenWeatherMap weather for five cities. For this question the forecasts are set aside and the actuals used directly: prices rounded once to the cent so a &minus;&euro;0.04 hour stays negative, generation converted to GW, and days cut on German local time while the hourly arrays stay in UTC order, so that 23- and 25-hour clock-change days stay exact rather than fudged.</dd>
-          <dt class="dt-result">03 &middot; Results &amp; Demo</dt>
-          <dd>Below-zero hours are a solar phenomenon. Solar averages 32.5&nbsp;GW during them against 8.1&nbsp;GW across the year, while wind barely moves (12.8 against 11.6&nbsp;GW); 96% of them have above-average solar and 95% fall between 09:00 and 17:00. Price falls steeply once wind and solar pass about 80% of demand, but going below zero only becomes the majority case above roughly 90%. The demo puts the year on a calendar heatmap, opens any day down to the hour, and shows the price against renewable share so the threshold is visible rather than asserted.</dd>
-        </dl>
+        <div class="proj-body">
+          <a class="preview-link" href="de/" tabindex="-1" aria-hidden="true"><svg class="preview" viewBox="0 0 200 104" role="img" aria-label="German day-ahead prices on 11 May 2025, falling to minus 205 euros per megawatt hour around midday">
+  <path class="pv-neg" d="M79.1,40.4 L79.1,39.8 L87.5,46.8 L95.8,57.7 L104.2,82.0 L112.5,93.4 L120.9,91.9 L129.2,70.9 L137.6,51.7 L145.9,40.6 L154.3,22.2 L154.3,40.4 Z"/>
+  <line class="pv-zero" x1="4" y1="40.4" x2="196" y2="40.4"/>
+  <path class="pv-line" d="M4.0,16.8 L12.3,17.6 L20.7,18.1 L29.0,18.1 L37.4,18.1 L45.7,18.1 L54.1,19.9 L62.4,24.6 L70.8,37.8 L79.1,39.8 L87.5,46.8 L95.8,57.7 L104.2,82.0 L112.5,93.4 L120.9,91.9 L129.2,70.9 L137.6,51.7 L145.9,40.6 L154.3,22.2 L162.6,14.2 L171.0,10.6 L179.3,13.2 L187.7,15.8 L196.0,18.6"/>
+  <text class="pv-cap" x="112.5" y="101">&minus;&euro;205 &middot; 11 May 2025</text>
+</svg></a>
+          <div class="proj-text">
+            <p class="proj-lead">The 490 hours when German wholesale prices fell below zero in the 12 months to June 2025.</p>
+            <dl class="proj-meta">
+              <dt>01 &middot; Problem</dt>
+              <dd>Britain pays wind farms to switch off. Germany lets the price fall below zero and pays whoever will consume. How often, how far, and what does the grid look like when it happens?</dd>
+              <dt>02 &middot; Approach</dt>
+              <dd>Hourly ENTSO-E price, generation and load, from the dataset behind a DARTS day-ahead forecasting project. Forecasts set aside, actuals used directly, with days cut on Berlin time so clock-change days stay exact.</dd>
+              <dt class="dt-result">03 &middot; Results &amp; Demo</dt>
+              <dd>It is a solar phenomenon: 32.5&nbsp;GW of solar during those hours against 8.1&nbsp;GW across the year, while wind barely moves. Price gives way past about 80% renewable share, but only goes negative as the norm above 90%.</dd>
+            </dl>
+          </div>
+        </div>
         <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; pandas &middot; ENTSO-E &middot; Time-Series Analysis &middot; SVG Dataviz</div>
       </div>
 
