@@ -841,6 +841,53 @@
       margin-bottom: 6px;
     }
 
+    /* Profile section menu — lives in the gutter beside the 740px column, so the
+       measure of the page is untouched. Only appears where there is room for it. */
+    .cv-rail {
+      display: none;
+    }
+
+    @media (min-width: 1140px) {
+      .cv-rail {
+        position: fixed;
+        top: 132px;
+        left: calc(50% - 542px);
+        width: 150px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        border-left: 1px solid var(--border);
+      }
+
+      .cv-rail a {
+        padding: 5px 0 5px 13px;
+        margin-left: -1px;
+        border-left: 2px solid transparent;
+        font-size: 0.86rem;
+        line-height: 1.35;
+        color: var(--muted);
+      }
+
+      .cv-rail a:hover {
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .cv-rail a.on {
+        color: var(--link);
+        border-left-color: var(--link);
+      }
+    }
+
+    /* the heading should not land under the top of the window when jumped to */
+    #view-cv h2 {
+      scroll-margin-top: 24px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+    }
+
     .section-view {
       display: none;
     }
@@ -1150,6 +1197,14 @@
 
     <!-- ================= PROFILE ================= -->
     <section id="view-cv" class="section-view">
+      <nav class="cv-rail no-print" aria-label="Profile sections">
+        <a href="#cv-background">Background</a>
+        <a href="#cv-timeline">Career timeline</a>
+        <a href="#cv-skills">Technical skills</a>
+        <a href="#cv-education">Education</a>
+        <a href="#cv-certifications">Certifications</a>
+        <a href="#cv-publications">Publications</a>
+      </nav>
       <div class="item-header" style="margin-bottom: 24px;">
         <div>
           <h1 style="margin-bottom: 4px;">Profile</h1>
@@ -1160,7 +1215,7 @@
         </a>
       </div>
 
-      <h2>Background</h2>
+      <h2 id="cv-background">Background</h2>
       <p>
         My professional background combines engineering, applied data science and energy systems. Over the past seven years, I have worked on analytical and software-based solutions across research, technology development and energy retail.
       </p>
@@ -1171,7 +1226,7 @@
         Alongside hands-on modelling, I work closely with commercial, trading, and engineering teams to scope ambiguous problems, validate ideas quickly through prototypes, and move models cleanly into production. I also enjoy mentoring analysts and helping teams adopt more automated, version-controlled workflows.
       </p>
 
-      <h2>Career timeline</h2>
+      <h2 id="cv-timeline">Career timeline</h2>
       <div class="item">
         <div class="tl" id="tl">
           <div class="tl-track">
@@ -1191,7 +1246,7 @@
         <p class="tl-hint no-print">Hover, tap or tab through any role to see what I worked on. The CV has the full detail.</p>
       </div>
 
-      <h2>Technical Skills</h2>
+      <h2 id="cv-skills">Technical Skills</h2>
       <div class="item">
         <div class="skills-grid">
 
@@ -1234,7 +1289,7 @@
       </div>
 
       <div class="support">
-        <h2>Education</h2>
+        <h2 id="cv-education">Education</h2>
         <div class="item">
           <div class="meta-entry">
             <div>
@@ -1252,7 +1307,7 @@
           </div>
         </div>
 
-        <h2>Certifications</h2>
+        <h2 id="cv-certifications">Certifications</h2>
         <div class="item">
           <div class="meta-entry">
             <div>
@@ -1270,7 +1325,7 @@
           </div>
         </div>
 
-        <h2>Selected Publications</h2>
+        <h2 id="cv-publications">Selected Publications</h2>
         <div class="item">
           <ul class="pub-list">
             <li><em>DiggiTwin: End-to-end use of digital twins to realise a climate-neutral building stock.</em></li>
@@ -1297,7 +1352,10 @@
       history.replaceState(null, '', tab === 'about' ? location.pathname : '#' + tab);
       window.scrollTo({ top: 0, behavior: 'instant' });
       // the timeline can only be measured once its tab is actually on screen
-      if (tab === 'cv' && window.tlFit) window.tlFit();
+      if (tab === 'cv') {
+        if (window.tlFit) window.tlFit();
+        if (window.markCvSection) window.markCvSection();
+      }
     }
 
     function toggleTheme() {
@@ -1313,6 +1371,48 @@
         try { localStorage.setItem('theme', 'dark'); } catch (e) {}
       }
     }
+
+    // ---- Profile section rail ----
+    // Highlights whichever section the reader is currently in. Position-based
+    // rather than IntersectionObserver because the sections are wildly different
+    // heights and "which heading did I last pass" is the behaviour people expect.
+    (function () {
+      const rail = document.querySelector('.cv-rail');
+      if (!rail) return;
+      const links = Array.from(rail.querySelectorAll('a'));
+      const targets = links
+        .map(a => ({ link: a, el: document.getElementById(a.hash.slice(1)) }))
+        .filter(t => t.el);
+      if (!targets.length) return;
+
+      let queued = false;
+
+      function mark() {
+        queued = false;
+        if (!rail.offsetParent) return;          // Profile tab not on screen
+        const line = 140;                        // a band near the top of the window
+        let current = targets[0];
+        for (const t of targets) {
+          if (t.el.getBoundingClientRect().top <= line) current = t;
+        }
+        // at the very bottom the last section wins, however short it is
+        if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 4) {
+          current = targets[targets.length - 1];
+        }
+        targets.forEach(t => t.link.classList.toggle('on', t === current));
+      }
+
+      function schedule() {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(mark);
+      }
+
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule);
+      window.markCvSection = mark;   // showTab calls this when Profile opens
+      mark();
+    })();
 
     // ---- career timeline ----
     // One source of truth: the chart, its labels and the detail panel all read from this.
@@ -1598,9 +1698,16 @@
       } catch (e) {}
       const h = location.hash.replace('#', '');
       if (h === 'projects' || h === 'cv') showTab(h);
+      // a link straight to a Profile section, e.g. #cv-skills
+      else if (h.startsWith('cv-')) {
+        showTab('cv');
+        const target = document.getElementById(h);
+        if (target) target.scrollIntoView();
+      }
       window.addEventListener('hashchange', function () {
         const t = location.hash.replace('#', '');
         if (t === 'projects' || t === 'cv' || t === 'about') showTab(t);
+        else if (t.startsWith('cv-') && window.markCvSection) window.markCvSection();
       });
     })();
   </script>
