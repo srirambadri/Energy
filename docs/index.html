@@ -946,8 +946,9 @@
       <h1>Hi, I&rsquo;m Sriram.</h1>
 
       <div class="profile-box">
-        <!-- Replace the SB div with <img src="your-photo.jpg" alt="Sriram Badri" /> when ready -->
-        <div class="avatar-placeholder">SB</div>
+        <div class="avatar-placeholder">
+          <img src="sriram.jpg" alt="Sriram Badri" width="440" height="440" loading="lazy" />
+        </div>
         <div class="profile-meta">
           Birmingham, UK<br />
           <a href="mailto:sb.sij19@gmail.com">sb.sij19@gmail.com</a><br />
@@ -1585,15 +1586,6 @@
       fitLanes();
     })();
 
-    // the CV PDF is not in the repo yet — don't show a download that 404s.
-    // drop this block once Sriram_Badri_CV.pdf is committed next to index.html.
-    (function () {
-      const btn = document.querySelector('.cv-download');
-      if (!btn || !/^https?:$/.test(location.protocol)) return;
-      fetch(btn.getAttribute('href'), { method: 'HEAD' })
-        .then(r => { if (!r.ok) btn.style.display = 'none'; })
-        .catch(() => { btn.style.display = 'none'; });
-    })();
 
     // restore theme and deep-link to a tab (#projects, #cv)
     (function () {
