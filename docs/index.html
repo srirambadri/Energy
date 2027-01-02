@@ -1017,14 +1017,14 @@
   </g>
 </svg></a>
           <div class="proj-text">
-            <p class="proj-lead">An LLM that triages the GB code-modification registers into a review queue, and shows its working.</p>
+            <p class="proj-lead">An LLM pipeline that triages GB energy code modifications into a review queue and shows its working.</p>
             <dl class="proj-meta">
               <dt>01 &middot; Problem</dt>
-              <dd>Six bodies publish against the GB energy codes &mdash; dozens of items a week. Almost none matter to a given supplier; a handful move a cost you forecast, and some of those carry a deadline.</dd>
+              <dd>Six industry bodies publish dozens of GB energy code modifications every week. Most don&rsquo;t affect a given supplier, but missing one that shifts a forecast cost or carries a tight deadline is expensive.</dd>
               <dt>02 &middot; Approach</dt>
-              <dd>Published fields only, into a fixed schema. The policy is a markdown rubric that generates the prompt, so changing it means editing prose. The model must quote its evidence verbatim or the label is thrown away.</dd>
+              <dd>Published fields are extracted into a fixed schema and evaluated against a markdown policy rubric that generates the prompt, so updating the policy only means editing one file. Every classification must include a verbatim quote from the source text, or it is downgraded to <em>abstain</em>.</dd>
               <dt class="dt-result">03 &middot; Results &amp; Demo</dt>
-              <dd>Scored on urgent recall, not accuracy &mdash; always answering &ldquo;none&rdquo; is already 57% accurate and catches nothing. Retrieval was built, measured separately, and left switched off because it lost to the class prior.</dd>
+              <dd>Scored on urgent-item recall rather than accuracy &mdash; always predicting &ldquo;none&rdquo; already hits 57% accuracy while catching nothing. I also built and measured a BM25 retrieval layer separately, then left it switched off: on this corpus its neighbours agreed with the gold label 38% of the time against a 53% class prior. The demo lets you inspect the prompt, structured output, and quote check for each item.</dd>
             </dl>
           </div>
         </div>
@@ -1054,14 +1054,14 @@
   <text class="pv-cap" x="168" y="10">departure</text>
 </svg></a>
           <div class="proj-text">
-            <p class="proj-lead">A half-hourly optimiser for what a bidirectional EV is worth to a household, beyond what smart charging already delivers.</p>
+            <p class="proj-lead">A half-hourly optimiser measuring what a bidirectional EV is worth to a household beyond standard smart charging.</p>
             <dl class="proj-meta">
               <dt>01 &middot; Problem</dt>
-              <dd>V2X kept being discussed in kilowatts when the business needed pounds &mdash; and specifically how many pounds <em>beyond</em> smart charging, which is the only number that justifies the hardware.</dd>
+              <dd>V2X is usually discussed in kilowatts, but the commercial question is how many pounds it earns <em>beyond</em> ordinary smart charging &mdash; the only number that justifies the extra hardware.</dd>
               <dt>02 &middot; Approach</dt>
-              <dd>One household-day as a cost minimisation over 48 settlement periods, with the driver as a hard constraint. Solved four times with different flows switched off, so each value stream is separated rather than bundled.</dd>
+              <dd>Each household-day is modelled as a MILP cost minimisation across 48 half-hourly settlement periods, with the driver&rsquo;s target state of charge and departure time as hard constraints. Solving the same household under four modes &mdash; unmanaged, V1G, V2H and V2G &mdash; isolates each value stream cleanly.</dd>
               <dt class="dt-result">03 &middot; Results &amp; Demo</dt>
-              <dd>The tariff decides whether bidirectional charging is worth anything at all. Swept across 577,368 modelled configurations &mdash; potential value under stated assumptions, not realised savings.</dd>
+              <dd>Across 577,368 modelled driver and vehicle configurations, the tariff structure decides whether bidirectional charging is worth anything at all: flat rates leave little to arbitrage, while dynamic half-hourly tariffs open up the spread. Change the tariff, battery, or driving pattern in the demo to see how the dispatch and state of charge respond.</dd>
             </dl>
           </div>
         </div>
@@ -1084,14 +1084,14 @@
   <text class="pv-cap" x="112.5" y="101">&minus;&euro;205 &middot; 11 May 2025</text>
 </svg></a>
           <div class="proj-text">
-            <p class="proj-lead">The 490 hours when German wholesale prices fell below zero in the 12 months to June 2025.</p>
+            <p class="proj-lead">An interactive look at the 490 hours when German wholesale prices fell below zero in the 12 months to June 2025.</p>
             <dl class="proj-meta">
               <dt>01 &middot; Problem</dt>
-              <dd>Britain pays wind farms to switch off. Germany lets the price fall below zero and pays whoever will consume. How often, how far, and what does the grid look like when it happens?</dd>
+              <dd>Britain pays wind farms to switch off, while Germany lets wholesale prices go negative and pays whoever is willing to consume. I wanted to see how often it happens, how low prices drop, and what the grid looks like during those hours.</dd>
               <dt>02 &middot; Approach</dt>
-              <dd>Hourly ENTSO-E price, generation and load, from the dataset behind a DARTS day-ahead forecasting project. Forecasts set aside, actuals used directly, with days cut on Berlin time so clock-change days stay exact.</dd>
+              <dd>Built on hourly ENTSO-E price, generation, and load actuals from a DARTS day-ahead forecasting dataset. Days are cut on Berlin local time while hourly arrays stay in UTC order, keeping 23- and 25-hour clock-change days exact.</dd>
               <dt class="dt-result">03 &middot; Results &amp; Demo</dt>
-              <dd>It is a solar phenomenon: 32.5&nbsp;GW of solar during those hours against 8.1&nbsp;GW across the year, while wind barely moves. Price gives way past about 80% renewable share, but only goes negative as the norm above 90%.</dd>
+              <dd>Negative pricing is overwhelmingly solar-driven: solar averages 32.5&nbsp;GW during below-zero hours versus 8.1&nbsp;GW across the year, while wind barely moves. Prices fall sharply once wind and solar pass roughly 80% of demand and turn negative as the norm above 90%. Click any day on the heatmap to inspect the hourly price against renewable share.</dd>
             </dl>
           </div>
         </div>
@@ -1109,15 +1109,15 @@
           <span class="badge badge-independent">Personal</span>
         </div>
         <p>
-          An EV charging hub run as a smart microgrid: rooftop PV, battery storage, a grid connection and a fleet with its own arrival times.
+          A smart microgrid scheduler combining rooftop PV, battery storage, a grid connection, and an EV fleet.
         </p>
         <dl class="proj-meta">
           <dt>01 &middot; Problem</dt>
-          <dd>A hub with its own solar, a battery and a grid connection has to decide every interval what to draw from and what to store. Without coordination the local generation goes unused and the grid connection sets both the cost and the strain on the network &mdash; while every vehicle still has to leave with the charge its driver needs.</dd>
+          <dd>An EV charging hub with its own solar, battery, and grid connection has to decide every interval what to draw, store, or discharge &mdash; without letting local generation go to waste or leaving vehicles undercharged.</dd>
           <dt>02 &middot; Approach</dt>
-          <dd>Three inputs: SMARD market prices, load, wind and solar; battery and grid-connection limits; and per-vehicle parameters &mdash; capacity, state of charge on arrival, required state of charge at departure, and the docking schedule. A mixed-integer linear program sets the power flows between grid, PV, battery and each vehicle, minimising combined investment and operating cost over the asset lifetime, with both smart charging and V2G available to it. Prices and generation are given, so this is scheduling rather than forecasting.</dd>
+          <dd>A mixed-integer linear program (OR-Tools) takes SMARD market prices, load, and renewable generation alongside per-vehicle arrival times and charge targets, minimising combined investment and operating costs across both smart charging and V2G.</dd>
           <dt class="dt-result">03 &middot; Results</dt>
-          <dd>The battery charges overnight when prices are low and discharges into the peak, so arbitrage and peak shaving fall out of the cost objective rather than being scripted. Every vehicle still reaches its required departure state of charge, including those that discharge to support the hub through high-price periods. The repo holds the plots: battery state of charge against market price, and per-vehicle charge profiles across the simulation.</dd>
+          <dd>Arbitrage and peak shaving emerge directly from the cost objective rather than being scripted: the battery charges overnight during low prices and discharges into peaks, while every vehicle still reaches its required departure state of charge.</dd>
         </dl>
         <div class="stack-line"><span class="stack-label">Built with</span> Python &middot; MILP &middot; OR-Tools &middot; pandas &middot; SMARD &middot; PV &amp; BESS</div>
       </div>
@@ -1128,15 +1128,15 @@
           <span class="badge badge-work">Research &middot; FH Aachen</span>
         </div>
         <p>
-          Forecasting energy demand from market and weather data, with monitoring on the feeds the models depend on.
+          Demand forecasting from market and weather data, paired with monitoring on the feeds the models depend on.
         </p>
         <dl class="proj-meta">
           <dt>01 &middot; Problem</dt>
-          <dd>A demand forecast is only as good as the data reaching it. Missing measurements, stuck sensors and inconsistent feeds degrade a model quietly, and they are hard to separate from a genuine change in how the system is behaving.</dd>
+          <dd>A demand forecast is only as reliable as the data reaching it. Stuck sensors, missing measurements, and inconsistent feeds degrade accuracy quietly and are hard to separate from real shifts in behaviour.</dd>
           <dt>02 &middot; Approach</dt>
-          <dd>Automated pipelines combined SMARD and ENTSO-E market data with weather data for time-series forecasting, with anomaly detection and monitoring running on the incoming feeds. Two pieces of this are public and linked below: an ENTSO-E ETL and analysis notebook using entsoe-py, pandas and Plotly, which produces daily means, monthly peaks and a heat matrix of German generation by technology and time of day; and a demand-forecasting study on the London Energy Dataset &mdash; 5,567 households, November 2011 to February 2014, joined to weather data &mdash; built to compare model families on the same series.</dd>
+          <dd>Automated pipelines combine SMARD and ENTSO-E market feeds with weather data, with anomaly detection running on incoming streams. Two public pieces are linked below: an ENTSO-E generation-mix ETL notebook, and a forecasting benchmark on the London Energy Dataset (5,567 households joined to weather data).</dd>
           <dt class="dt-result">03 &middot; Results</dt>
-          <dd>Gradient-boosted trees (XGBoost, LightGBM) were put directly against sequence models (RNN, LSTM) rather than assuming either would win, and scored on RMSE, MAE and R&sup2;. The deep models improved with smaller batch sizes and more epochs. The pipeline and monitoring work around them was the less visible half: data that arrives clean is what makes the model comparison mean anything.</dd>
+          <dd>Gradient-boosted trees (XGBoost, LightGBM) were benchmarked directly against sequence models (RNN, LSTM) on RMSE, MAE, and R&sup2;, with the deep models improving under smaller batch sizes and more epochs. Just as important was the monitoring layer underneath &mdash; clean, validated feeds are what make the model comparison meaningful.</dd>
         </dl>
         <div class="links-line">
           <a href="https://github.com/srirambadri/Energy/tree/main/Consumption_forecasting" target="_blank" rel="noopener">Forecasting code &rarr;</a>
